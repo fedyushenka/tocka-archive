@@ -283,25 +283,35 @@ dd{margin:0}
 .portrait .intro{font-size:13px;line-height:1.6;margin:6px 0 0}
 .portrait .intro p{padding:0;margin:4px 0}
 .portrait .intro em{color:var(--muted)}
-#file:not([hidden]){display:flex;flex-direction:column;gap:10px;max-width:760px}
-#file details{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:0 18px}
-#file summary{display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font-weight:700}
-#file summary::-webkit-details-marker{display:none}
-#file summary small{color:var(--muted);font-weight:400}
-#file summary::after{content:"+";margin-left:auto;font-size:1.3rem;line-height:1;color:var(--muted)}
-#file details[open] summary::after{content:"−"}
-#file details > .text{padding:12px 0;border-top:1px solid var(--line);line-height:1.9;font-size:.9rem}
-#file details > button{display:block;margin:0 0 14px auto}
-#file details > p{margin:0 0 14px}
-#file > a{color:var(--accent);margin-top:6px}
-#file details > .unlock{color:var(--muted);font-size:.8rem;margin:0 0 10px}
-#file details > .btn{display:inline-block;margin:0 0 14px}
+:is(#file,#dialogue):not([hidden]){display:flex;flex-direction:column;gap:10px;max-width:760px}
+:is(#file,#dialogue) details{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:0 18px}
+:is(#file,#dialogue) summary{display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font-weight:700}
+:is(#file,#dialogue) summary::-webkit-details-marker{display:none}
+:is(#file,#dialogue) summary small{color:var(--muted);font-weight:400}
+:is(#file,#dialogue) summary::after{content:"+";margin-left:auto;font-size:1.3rem;line-height:1;color:var(--muted)}
+:is(#file,#dialogue) details[open] summary::after{content:"−"}
+:is(#file,#dialogue) details > .text{padding:12px 0;border-top:1px solid var(--line);line-height:1.9;font-size:.9rem}
+:is(#file,#dialogue) details > button{display:block;margin:0 0 14px auto}
+:is(#file,#dialogue) details > p{margin:0 0 14px}
+:is(#file,#dialogue) > a{color:var(--accent);margin-top:6px}
+:is(#file,#dialogue) details > .unlock{color:var(--muted);font-size:.8rem;margin:0 0 10px}
+:is(#file,#dialogue) details > .btn{display:inline-block;margin:0 0 14px}
 #origBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px;background:var(--panel);box-shadow:var(--shadow);color:var(--muted)}
 #origBtn[aria-pressed="true"]{color:var(--accent)}
-body:not([data-view="file"]) #origBtn{display:none}
-#file details > button[hidden]{display:none}
-#file .head{display:flex;flex-direction:column;gap:2px;min-width:0}
-#file summary .unlock{font-size:.78rem;font-weight:400;color:var(--muted)}
+body:not([data-view="file"],[data-view="dialogue"]) #origBtn{display:none}
+:is(#file,#dialogue) details > button[hidden]{display:none}
+:is(#file,#dialogue) .head{display:flex;flex-direction:column;gap:2px;min-width:0}
+:is(#file,#dialogue) summary .unlock{font-size:.78rem;font-weight:400;color:var(--muted)}
+
+:is(#merch,#chibi) article{max-width:420px;margin:40px auto;padding:32px;text-align:center}
+:is(#merch,#chibi) h2{margin:0 0 8px;font-size:1.2rem}
+:is(#merch,#chibi) p{margin:0 0 20px}
+:is(#merch,#chibi) .btn{display:block;background:var(--accent);color:#fff;border-radius:999px;font-weight:700}
+#chibi ol{text-align:left;padding-left:20px;margin:0 0 20px;line-height:1.7;color:var(--muted);font-size:.9rem}
+nav a{color:var(--text);text-decoration:none;font-size:.85rem;padding:9px 12px;border-radius:8px}
+nav a:hover{background:var(--soft)}
+nav a span{color:var(--muted)}
+#navPill{background:linear-gradient(90deg,var(--accent) 35%,color-mix(in srgb,var(--accent) 25%,transparent))}
 </style>
 </head>
 <body data-view="assets">
@@ -312,11 +322,13 @@ body:not([data-view="file"]) #origBtn{display:none}
     <span id="navPill"></span>
     <small>Archive</small>
     <button data-view="assets" aria-current="page">Assets</button>
+    <button data-view="chibi">Chibi</button>
     <hr>
     <small>Database</small>
     <button data-view="operator">Operator</button>
     <button data-view="file">File</button>
     <button data-view="dialogue">Dialogue</button>
+    <a href="https://poploongwiki.pages.dev/#/roles/prts%3A%E5%B9%B2%E5%91%98%3A439" target="_blank" rel="noopener">Merch <span aria-hidden="true">↗</span></a>
     <div class="langRow">
     <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
     <div id="uiLang" role="group" aria-label="Language">
@@ -353,16 +365,26 @@ body:not([data-view="file"]) #origBtn{display:none}
 </header>
 <main>
   <section id="assets"><div class="grid" id="grid"></div></section>
+  <section id="chibi" hidden>
+    <article>
+      <h2>Tocka chibi</h2>
+      <p>His animated chibi can be viewed on PRTS, a Chinese Arknights wiki.</p>
+      <ol>
+        <li>Open the page and scroll to 干员模型 (operator model).</li>
+        <li>Pick an animation from the 动作 list on the right.</li>
+        <li>Drag to move, Ctrl + mouse wheel to zoom, double-click to reset.</li>
+        <li>Save it with the PNG, WebM or GIF buttons next to 导出 (export).</li>
+      </ol>
+      <a class="btn" href="https://prts.wiki/w/%E5%86%BB%E6%B2%B3#%E5%B9%B2%E5%91%98%E6%A8%A1%E5%9E%8B" target="_blank" rel="noopener">Open chibi viewer ↗</a>
+    </article>
+  </section>
   <section id="operator" hidden>
     <div class="opLeft"><figure class="portrait"><div id="elite" role="group" aria-label="Elite art"><span></span><button data-elite="1" aria-pressed="true">Elite 1</button><button data-elite="2" aria-pressed="false">Elite 2</button></div><img id="opImg" alt="Tocka"><p id="opMissing" hidden></p><figcaption>Tocka/<span lang="zh">冻河</span></figcaption><div class="intro"><p>Support Operator Tocka, using his skills to make ends meet.</p><p><em>From that moment on, he had both nothing and everything.</em></p></div></figure>
     <article id="opLong"></article></div>
     <div id="opInfo"></div>
   </section>
   <section id="file" hidden></section>
-  <section id="dialogue" hidden>
-    <div id="langs" class="bar"></div>
-    <div class="sheet"><table><thead><tr><th>Line</th><th>Transcript</th></tr></thead><tbody id="lines"></tbody></table></div>
-  </section>
+  <section id="dialogue" hidden></section>
 </main>
 </div>
 
@@ -458,13 +480,48 @@ const FILES = [
     ko: ``,
     cn: `` },
 ];
-// One entry per voice line.
+// ===== VOICE LINES: paste between the backticks =====
 const VOICE = [
-  { title: "Appointed as Assistant", en: ``, ko: ``, ja: ``, ru: ``, zh: `` },
-  { title: "Talk 1", en: ``, ko: ``, ja: ``, ru: ``, zh: `` },
-  { title: "Talk 2", en: ``, ko: ``, ja: ``, ru: ``, zh: `` },
-  { title: "Talk 3", en: ``, ko: ``, ja: ``, ru: ``, zh: `` },
+  { name: "Appointed as Assistant", zh: "任命助理", en: ``, ko: ``, cn: `` },
+  { name: "Talk 1", zh: "交谈1", en: ``, ko: ``, cn: `` },
+  { name: "Talk 2", zh: "交谈2", en: ``, ko: ``, cn: `` },
+  { name: "Talk 3", zh: "交谈3", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Promotion 1", zh: "晋升后交谈1", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Promotion 2", zh: "晋升后交谈2", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Trust Increase 1", zh: "信赖提升后交谈1", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Trust Increase 2", zh: "信赖提升后交谈2", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Trust Increase 3", zh: "信赖提升后交谈3", en: ``, ko: ``, cn: `` },
+  { name: "Idle", zh: "闲置", en: ``, ko: ``, cn: `` },
+  { name: "Onboard", zh: "干员报到", en: ``, ko: ``, cn: `` },
+  { name: "Watching Battle Record", zh: "观看作战记录", en: ``, ko: ``, cn: `` },
+  { name: "Promotion 1", zh: "精英化晋升1", en: ``, ko: ``, cn: `` },
+  { name: "Promotion 2", zh: "精英化晋升2", en: ``, ko: ``, cn: `` },
+  { name: "Added to Squad", zh: "编入队伍", en: ``, ko: ``, cn: `` },
+  { name: "Appointed as Squad Leader", zh: "任命队长", en: ``, ko: ``, cn: `` },
+  { name: "Depart", zh: "行动出发", en: ``, ko: ``, cn: `` },
+  { name: "Begin Operation", zh: "行动开始", en: ``, ko: ``, cn: `` },
+  { name: "Selecting Operator 1", zh: "选中干员1", en: ``, ko: ``, cn: `` },
+  { name: "Selecting Operator 2", zh: "选中干员2", en: ``, ko: ``, cn: `` },
+  { name: "Deployment 1", zh: "部署1", en: ``, ko: ``, cn: `` },
+  { name: "Deployment 2", zh: "部署2", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 1", zh: "作战中1", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 2", zh: "作战中2", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 3", zh: "作战中3", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 4", zh: "作战中4", en: ``, ko: ``, cn: `` },
+  { name: "4-star Result", zh: "完成高难行动", en: ``, ko: ``, cn: `` },
+  { name: "3-star Result", zh: "3星结束行动", en: ``, ko: ``, cn: `` },
+  { name: "Sub 3-star Result", zh: "非3星结束行动", en: ``, ko: ``, cn: `` },
+  { name: "Operation Failure", zh: "行动失败", en: ``, ko: ``, cn: `` },
+  { name: "Assigned to Facility", zh: "进驻设施", en: ``, ko: ``, cn: `` },
+  { name: "Tap", zh: "戳一下", en: ``, ko: ``, cn: `` },
+  { name: "Trust Tap", zh: "信赖触摸", en: ``, ko: ``, cn: `` },
+  { name: "Title", zh: "标题", en: ``, ko: ``, cn: `` },
+  { name: "New Year's Blessing", zh: "新年祝福", en: ``, ko: ``, cn: `` },
+  { name: "Greeting", zh: "问候", en: ``, ko: ``, cn: `` },
+  { name: "Birthday", zh: "生日", en: ``, ko: ``, cn: `` },
+  { name: "Anniversary Celebration", zh: "周年庆典", en: ``, ko: ``, cn: `` },
 ];
+const VOICE_KO = { "Appointed as Assistant": "어시스턴트 임명", "Talk 1": "대화 1", "Talk 2": "대화 2", "Talk 3": "대화 3", "Talk after Promotion 1": "정예화 후 대화 1", "Talk after Promotion 2": "정예화 후 대화 2", "Talk after Trust Increase 1": "신뢰도 상승 후 대화 1", "Talk after Trust Increase 2": "신뢰도 상승 후 대화 2", "Talk after Trust Increase 3": "신뢰도 상승 후 대화 3", "Idle": "방치", "Onboard": "오퍼레이터 입사", "Watching Battle Record": "작전 기록 감상", "Promotion 1": "1차 정예화", "Promotion 2": "2차 정예화", "Added to Squad": "편성", "Appointed as Squad Leader": "팀장 임명", "Depart": "작전 출발", "Begin Operation": "작전 개시", "Selecting Operator 1": "오퍼레이터 선택 1", "Selecting Operator 2": "오퍼레이터 선택 2", "Deployment 1": "배치 1", "Deployment 2": "배치 2", "In Battle 1": "작전 중 1", "In Battle 2": "작전 중 2", "In Battle 3": "작전 중 3", "In Battle 4": "작전 중 4", "4-star Result": "고난이도 작전 완료", "3-star Result": "3성 작전 종료", "Sub 3-star Result": "3성 미만 작전 종료", "Operation Failure": "작전 실패", "Assigned to Facility": "시설 배치", "Tap": "터치", "Trust Tap": "신뢰도 터치", "Title": "타이틀", "New Year's Blessing": "새해 인사", "Greeting": "인사", "Birthday": "생일", "Anniversary Celebration": "기념일" };
 
 // ===== EDIT YOUR ARCHIVE HERE =====
 const CHARACTER = "Tocka";
@@ -739,29 +796,6 @@ function fill(id, data) {
   }));
 }
 
-const LANGS = { en: "English", ko: "Korean", ja: "Japanese", ru: "Russian", zh: "Chinese" };
-function showLines(lang) {
-  $("lines").replaceChildren(...VOICE.map(v => {
-    const row = document.createElement("tr");
-    const title = document.createElement("td");
-    title.textContent = v.title;
-    const text = document.createElement("td");
-    text.lang = lang;
-    text.className = v[lang] ? "text" : "text empty";
-    text.textContent = v[lang] || "Paste text here";
-    row.append(title, text);
-    return row;
-  }));
-  [...$("langs").children].forEach(b => b.setAttribute("aria-pressed", b.value === lang));
-}
-$("langs").append(...Object.entries(LANGS).map(([key, name]) => {
-  const b = document.createElement("button");
-  b.value = key;
-  b.textContent = name;
-  b.onclick = () => showLines(key);
-  return b;
-}));
-showLines("en");
 
 // ===== KOREAN PAGE TEXT (edit the wording here) =====
 const KO = {
@@ -813,7 +847,6 @@ function setLanguage(lang) {
   uiLang = lang;
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-ui]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ui === lang));
-  showLines(lang);
   translatePage();
   renderFiles();
   requestAnimationFrame(() => dispatchEvent(new Event("resize")));
@@ -825,7 +858,7 @@ const navButtons = document.querySelectorAll("nav [data-view]");
 navButtons.forEach(b => b.onclick = () => {
   const view = b.dataset.view;
   navButtons.forEach(x => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-  ["assets", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
+  ["assets", "chibi", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
   document.body.dataset.view = view;
   scrollTo(0, 0);
   movePill();
@@ -1098,7 +1131,8 @@ async function copyText(text) {
   area.remove();
   return ok;
 }
-const fileTabs = FILES.map(file => {
+Object.assign(KO, VOICE_KO);
+const fileTabs = [...FILES.map(f => ["file", f]), ...VOICE.map(v => ["dialogue", v])].map(([box, file]) => {
   const d = el("details"), title = el("summary"), name = el("span"), content = el("div"), button = el("button");
   const head = el("span");
   head.className = "head";
@@ -1111,7 +1145,7 @@ const fileTabs = FILES.map(file => {
     head.append(note);
   }
   d.append(content, button);
-  $("file").append(d);
+  $(box).append(d);
   return { file, name, content, button };
 });
 function renderFiles() {
@@ -1137,6 +1171,20 @@ function renderFiles() {
 }
 $("origBtn").onclick = () => { showOriginal = !showOriginal; renderFiles(); };
 renderFiles();
+
+KO["Merch"] = "굿즈";
+KO["Tocka merch"] = "토스카 굿즈";
+KO["See his merch on PopLoong Wiki, a fellow fan site."] = "다른 팬 사이트인 PopLoong Wiki에서 그의 굿즈를 확인해 보세요.";
+KO["Visit PopLoong Wiki ↗"] = "PopLoong Wiki 방문하기 ↗";
+
+KO["Chibi"] = "치비";
+KO["Tocka chibi"] = "토스카 치비";
+KO["His animated chibi can be viewed on PRTS, a Chinese Arknights wiki."] = "움직이는 치비는 중국어 명일방주 위키인 PRTS에서 볼 수 있습니다.";
+KO["Open chibi viewer ↗"] = "치비 뷰어 열기 ↗";
+KO["Open the page and scroll to 干员模型 (operator model)."] = "페이지를 열고 干员模型(오퍼레이터 모델) 항목으로 이동하세요.";
+KO["Pick an animation from the 动作 list on the right."] = "오른쪽 动作 목록에서 동작을 선택하세요.";
+KO["Drag to move, Ctrl + mouse wheel to zoom, double-click to reset."] = "드래그로 이동, Ctrl + 마우스 휠로 확대/축소, 더블클릭으로 초기화.";
+KO["Save it with the PNG, WebM or GIF buttons next to 导出 (export)."] = "导出(내보내기) 옆의 PNG, WebM, GIF 버튼으로 저장하세요.";
 
 // Pictures for the Elite 1 / Elite 2 switch. Change a path to use another file.
 const ELITE_ART = {
