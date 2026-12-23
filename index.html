@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tocka Archive</title>
+<style>
+:root{--bg:#16181c;--panel:#202329;--soft:#2a2e35;--text:#eceef2;--muted:#969ca6;--line:#30343c;--accent:#2ea866;--c1:#202329;--c2:#282c33;--shadow:0 2px 14px #0005;color-scheme:dark}
+:root[data-theme="light"]{--bg:#fcfdfe;--panel:#fff;--soft:#e9edf3;--text:#1f2023;--muted:#77797e;--line:#e9e7e3;--accent:#1b8a4f;--c1:#fff;--c2:#f3f5f8;--shadow:0 4px 20px rgba(0, 0, 0, 0.04);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif}
+header,main{max-width:1200px;margin:auto;padding:24px 20px}
+header{padding-bottom:0}
+h1{margin:0;font-size:1.7rem}
+p{margin:6px 0 16px;color:var(--muted);font-size:.85rem}
+.bar{display:flex;flex-wrap:wrap;gap:4px}
+button,.btn{font:inherit;font-size:.85rem;color:var(--text);background:var(--soft);border:none;border-radius:8px;padding:7px 16px;cursor:pointer;text-decoration:none}
+#download{background:var(--accent);color:#fff;font-weight:700}
+#checkerBtn,#themeBtn{background:var(--panel);border-radius:999px;box-shadow:var(--shadow)}
+#checkerBtn[aria-pressed="true"]{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spacer{flex:1}
+h1{margin-bottom:14px}
+#count{align-self:center;margin-left:8px;color:var(--muted);font-size:.85rem}
+.tabs{display:grid;grid-template-columns:repeat(4,80px);position:relative;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{position:relative;border-radius:999px;background:none;transition:color .25s}
+.tabs button[aria-pressed="true"]{color:#fff;font-weight:700}
+.slider{position:absolute;top:8px;bottom:8px;left:14px;width:70px;border-radius:999px;background:var(--accent);transition:transform .3s ease}
+@media (prefers-reduced-motion:reduce){.slider,.tabs button{transition:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{padding:0;overflow:hidden;text-align:left;background:var(--panel);border:none;border-radius:16px;box-shadow:var(--shadow)}
+.thumb{display:grid;place-items:center;aspect-ratio:1/1;color:var(--muted);padding:8px;text-align:center;overflow-wrap:anywhere}
+.thumb img{width:100%;height:100%;object-fit:contain;min-height:0}
+.thumb.cg{aspect-ratio:16/9}
+.name{display:block;padding:8px 12px 10px;font-size:.95rem;font-weight:700}
+.checker .thumb,.checker #full{background:repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%) 0 0/20px 20px}
+dialog{background:var(--panel);color:var(--text);border:none;border-radius:16px;box-shadow:var(--shadow);padding:16px;max-width:95vw}
+dialog::backdrop{background:#0009}
+#full{display:block;border-radius:8px;max-width:100%;max-height:75vh;margin:auto}
+.actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+.view{display:flex;gap:12px}
+.stage{display:grid;place-items:center;width:min(60vw,460px);height:65vh}
+.stage #full{width:100%;height:100%;min-height:0;object-fit:contain}
+.stage p{text-align:center;overflow-wrap:anywhere}
+#faces{display:flex;flex-direction:column;gap:6px;max-height:65vh;overflow:auto}
+#faces[hidden],#full[hidden]{display:none}
+#faces button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
+dialog[open]{animation:pop .3s cubic-bezier(.2,.9,.3,1.25)}
+dialog[open]::backdrop{animation:fade .3s ease}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}
+.label{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+#fileid{opacity:.5;font-size:.75rem}
+#faces button{flex-shrink:0}
+#faces button[hidden]{display:none}
+dialog{max-width:96vw;max-height:96vh}
+.stage{width:min(72vw,900px);height:80vh;overflow:auto}
+.stage #full{max-width:none;max-height:none;cursor:zoom-in}
+.stage.zoom{display:block}
+.stage.zoom #full{width:200%;height:200%;cursor:zoom-out}
+#faces{max-height:80vh}
+@media (max-width:600px){.view{flex-direction:column}.stage{width:100%;height:65vh}#faces{flex-direction:row;overflow:auto}}
+#bgBtn[aria-pressed="true"]{color:var(--accent);font-weight:700}
+.actions{flex-wrap:wrap}
+.frame{position:relative}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1;box-shadow:0 2px 12px #0003}
+#prev{left:8px}
+#next{right:8px}
+.arrow[hidden]{display:none}
+dialog{background:none;box-shadow:none;padding:0;width:100vw;max-width:100vw;height:100%;max-height:100%}
+dialog[open]{display:flex;align-items:center;justify-content:center;gap:12px;animation:none}
+.box{background:var(--panel);border-radius:16px;padding:16px;min-width:0;max-height:96vh;overflow:auto;animation:pop .3s cubic-bezier(.2,.9,.3,1.25)}
+.arrow{position:static;transform:none;flex-shrink:0;background:var(--panel);color:var(--text)}
+.arrow[hidden]{display:block;visibility:hidden}
+.stage{width:min(64vw,900px)}
+@media (max-width:600px){dialog[open]{gap:4px}.box{padding:8px}.arrow{width:34px;height:34px}.stage{width:100%}.view{width:calc(100vw - 100px)}}
+@media (prefers-reduced-motion:reduce){.box{animation:none}}
+.thumb.cg{padding:0}
+.thumb.cg img{object-fit:cover}
+.tabs{margin-right:8px}
+.tabs.off .slider{opacity:0}
+.slider{transition:transform .3s ease,opacity .2s}
+#grid:empty::after{content:"Nothing here yet";color:var(--muted)}
+.slider{left:12px;width:64px}
+#fileid[hidden]{display:none}
+#note{flex-basis:100%;color:var(--muted)}
+#note:empty{display:none}
+#themeBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px}
+#themeBtn .sun,[data-theme="light"] #themeBtn .moon{display:none}
+[data-theme="light"] #themeBtn .sun{display:block}
+#themeBtn.spin svg{animation:spin .45s ease}
+@keyframes spin{from{opacity:0;transform:rotate(-120deg) scale(.4)}}
+#bgBtn[hidden]{display:none}
+.checker #viewer.cg #full{background:none}
+@media (prefers-reduced-motion:reduce){#themeBtn.spin svg{animation:none}}
+#checkerBtn{display:flex;align-items:center;gap:8px}
+#checkerBtn{justify-content:center;width:40px;height:40px;padding:0;border-radius:8px}
+#checkerBtn svg{color:var(--muted);opacity:.55;border-radius:3px}
+#checkerBtn[aria-pressed="true"] svg{color:var(--accent);opacity:1}
+.note{opacity:.45;font-weight:400}
+#infoBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px;background:var(--panel);box-shadow:var(--shadow)}
+#about .box{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(300px,90vw);padding:24px;text-align:center}
+#about p{margin:0 0 6px;font-size:1rem;font-weight:700;color:var(--text)}
+#about .btn,#about button{border-radius:999px}
+#aboutClose{background:none;color:var(--muted)}
+#about .btn:hover,#about .btn:focus-visible{background:var(--accent);color:#fff}
+.about-note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.85rem;line-height:1.55}
+.updated{opacity:.55;font-size:.75rem}
+#about .box{position:relative;padding:40px 28px 24px;gap:14px}
+#about .btn{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--text);color:var(--panel);font-weight:700}
+#about .btn:hover,#about .btn:focus-visible{background:var(--accent);color:#fff}
+.about-note{background:none;padding:0;font-size:13px;line-height:1.7;color:var(--muted)}
+#about #aboutClose{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
+#about #aboutClose:hover{background:var(--soft);color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  
+  <div class="bar">
+    <div class="tabs">
+      <span class="slider"></span>
+      <button data-filter="all" aria-pressed="true">All</button>
+    
+      <button data-filter="sprite" aria-pressed="false">Sprites</button>
+      <button data-filter="cg" aria-pressed="false">CGs</button>
+      <button data-filter="other" aria-pressed="false">Other</button>
+    </div>
+    <span id="count"></span>
+    <span class="spacer"></span>
+    <button id="checkerBtn" aria-label="Checkered background" title="Checkered background" aria-pressed="false"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M0 0h6v6H0zM12 0h6v6h-6zM6 6h6v6H6zM0 12h6v6H0zM12 12h6v6h-6z"/></svg></button>
+    <button id="themeBtn">
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.500 19 5"/></svg>
+    </button>
+    <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
+  </div>
+</header>
+<main><div class="grid" id="grid"></div></main>
+
+<dialog id="about" aria-label="About">
+  <div class="box">
+    <p>Curated by @fedyushenka</p>
+    <a class="btn" href="https://x.com/fedyushenka" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 3h5l13 18h-5zM19 3h2L5 21H3z"/></svg>Twitter/X</a>
+    <div class="about-note">I try to update this archive whenever new Tocka content or assets are released/shown</div>
+    <small class="updated">Last updated: December 2026</small>
+    <button id="aboutClose" aria-label="Close">×</button>
+  </div>
+</dialog>
+
+<dialog id="viewer">
+  <button class="arrow" id="prev" aria-label="Previous">‹</button>
+  <div class="box">
+  <div class="view">
+    <div class="frame">
+    <div class="stage"><img id="full" alt=""><p id="missing" hidden></p></div>
+    </div>
+    <div id="faces"></div>
+  </div>
+  <div class="actions">
+    <div class="label"><small id="fileid"></small><strong id="caption"></strong></div><span class="spacer"></span>
+    <button id="bgBtn" aria-pressed="false">Transparent background</button>
+    <button id="download">Download</button>
+    <button id="close">Close</button>
+    <small id="note" role="status"></small>
+  </div>
+  </div>
+  <button class="arrow" id="next" aria-label="Next">›</button>
+</dialog>
+
+<script>
+// ===== EDIT YOUR ARCHIVE HERE =====
+const CHARACTER = "Tocka";
+// outfit(name, file ID, number after $, last expression number)
+function outfit(name, id, variant, last) {
+  const path = n => `sprites/${id}#${n}$${variant}.png`;
+  const faces = {};
+  for (let n = 2; n <= last; n++) faces["#" + n] = path(n);
+  return { type: "sprite", name, src: path(1), faces };
+}
+const ASSETS = [
+  outfit("Playable",                  "avg_4244_tocka_1", 2, 19),
+  outfit("Playable (without weapon)", "avg_4244_tocka_1", 1, 19),
+  outfit("Incognito",                 "avg_npc_2155_1",   1, 13),
+  outfit("Emperor",                   "avg_npc_2155_1",   2, 13),
+  outfit("Emperor (without scepter)", "avg_npc_2155_1",   3, 13),
+  { type: "cg", src: "cgs/image (1).png" },
+  { type: "cg", src: "cgs/image (2).png" },
+  { type: "cg", src: "cgs/image (4).png" },
+  { type: "cg", src: "cgs/image (5).png" },
+  { type: "cg", src: "cgs/image (6).png" },
+  { type: "cg", src: "cgs/image (7).png" },
+  { type: "cg", src: "cgs/image (8).png" },
+  { type: "cg", src: "cgs/image (9).png" },
+  { type: "cg", src: "cgs/image (12).png" },
+  { type: "cg", src: "cgs/image (13).png" },
+  { type: "cg", src: "cgs/image (14).png" },
+  { type: "cg", src: "cgs/image (15).png" },
+  { type: "cg", src: "cgs/IMG_0683.PNG" },
+  { type: "cg", src: "cgs/IMG_0684.PNG" },
+  { type: "other", src: "other/other_ (1).gif" },
+  { type: "other", src: "other/other_ (1).jpg" },
+  { type: "other", src: "other/other_ (2).jpg" },
+  { type: "other", src: "other/other_ (3).jpg" },
+  { type: "other", src: "other/other_ (4).jpg" },
+  { type: "other", src: "other/other_ (5).jpg" },
+  { type: "other", src: "other/other_ (6).jpg" },
+  { type: "other", src: "other/other_ (7).jpg" },
+  { type: "other", src: "other/other_ (8).jpg" },
+  { type: "other", src: "other/other_ (9).jpg" },
+  { type: "other", src: "other/other_ (10).jpg" },
+  { type: "other", src: "other/other_ (11).jpg" },
+  { type: "other", src: "other/other_ (1).png" },
+  { type: "other", src: "other/other_ (2).png" },
+  { type: "other", src: "other/other_ (3).png" },
+];
+// ==================================
+
+const $ = id => document.getElementById(id);
+$("title").textContent = CHARACTER + " Archive";
+
+let list = [], index = 0;
+
+// Shows any "(…)" part of a name more faintly.
+function label(el, text = "") {
+  const [main, ...rest] = text.split(" (");
+  el.textContent = main;
+  if (!rest.length) return;
+  const note = document.createElement("span");
+  note.className = "note";
+  note.textContent = " (" + rest.join(" (");
+  el.append(note);
+}
+
+function render(filter) {
+  list = ASSETS.filter(a => filter === "all" || a.type === filter);
+  $("count").textContent = list.length + (list.length === 1 ? " asset" : " assets");
+  $("grid").replaceChildren(...list.map(a => {
+    const card = document.createElement("button");
+    card.className = "card";
+    const thumb = document.createElement("span");
+    thumb.className = "thumb " + a.type;
+    const img = new Image();
+    img.alt = a.name || "";
+    card.setAttribute("aria-label", a.name || fileName(a.src));
+    img.onerror = () => { thumb.textContent = "Add image at " + a.src; };
+    img.src = url(a.src);
+    thumb.append(img);
+    const name = document.createElement("span");
+    name.className = "name";
+    label(name, a.name);
+    card.append(thumb);
+    if (a.name) card.append(name);
+    card.onclick = () => open(a);
+    return card;
+  }));
+}
+
+// Type filenames exactly as they are; this makes # and other symbols safe in links.
+const url = path => path.split("/").map(encodeURIComponent).join("/");
+const fileName = path => path.split("/").pop();
+
+function show(src, alt) {
+  $("note").textContent = "";
+  $("missing").hidden = true;
+  $("full").hidden = false;
+  $("full").alt = alt;
+  $("full").dataset.path = src;
+  $("full").src = url(src);
+  $("fileid").textContent = fileName(src);
+}
+$("full").onerror = () => {
+  $("full").hidden = true;
+  $("missing").hidden = false;
+  $("missing").textContent = "Add image at " + $("full").dataset.path;
+};
+
+function open(a) {
+  index = list.indexOf(a);
+  $("prev").hidden = index === 0;
+  $("next").hidden = index === list.length - 1;
+  $("full").parentElement.classList.remove("zoom");
+  label($("caption"), a.name || "");
+  $("fileid").hidden = a.type !== "sprite";
+  $("bgBtn").hidden = a.type === "cg";
+  $("viewer").classList.toggle("cg", a.type === "cg");
+  const faces = a.type === "sprite" ? [["Default (#1)", a.src], ...Object.entries(a.faces || {})] : [];
+  const names = faces.map(f => f[0]);
+  $("faces").hidden = !names.length;
+  $("faces").replaceChildren(...names.map((face, i) => {
+    const b = document.createElement("button");
+    b.textContent = face;
+    b.setAttribute("aria-pressed", i === 0);
+    b.onclick = () => {
+      [...$("faces").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      show(faces[i][1], a.name + ", " + face);
+    };
+    if (i) {
+      // Stays hidden unless its file really loads.
+      b.hidden = true;
+      const test = new Image();
+      test.onload = () => { b.hidden = false; };
+      test.onerror = () => b.remove();
+      test.src = url(faces[i][1]);
+    }
+    return b;
+  }));
+  show(a.src, a.name || "");
+  if (!$("viewer").open) $("viewer").showModal();
+}
+
+$("full").onclick = () => {
+  const stage = $("full").parentElement;
+  if (stage.classList.toggle("zoom")) {
+    stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+    stage.scrollTop = 0;
+  }
+};
+$("viewer").onclose = () => $("full").parentElement.classList.remove("zoom");
+$("bgBtn").onclick = () => {
+  $("checkerBtn").click();
+  $("bgBtn").setAttribute("aria-pressed", document.body.classList.contains("checker"));
+};
+$("checkerBtn").addEventListener("click", () =>
+  $("bgBtn").setAttribute("aria-pressed", document.body.classList.contains("checker")));
+function step(by) {
+  const a = list[index + by];
+  if (a) open(a);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("viewer").onkeydown = e => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+};
+function save(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+$("download").onclick = async () => {
+  const img = $("full"), path = img.dataset.path;
+  try {
+    let blob;
+    try {
+      const res = await fetch(url(path));
+      if (!res.ok) throw new Error(res.status);
+      blob = await res.blob();
+    } catch {
+      if (!/\.png$/i.test(path)) throw new Error("PNG only");
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      blob = await new Promise((done, fail) =>
+        canvas.toBlob(b => b ? done(b) : fail(), "image/png"));
+    }
+    save(blob, fileName(path));
+  } catch {
+    $("note").textContent = "Your browser blocks downloads from a local file. Right-click the image and choose Save image as.";
+  }
+};
+$("infoBtn").onclick = () => $("about").showModal();
+$("aboutClose").onclick = () => $("about").close();
+$("about").onclick = e => { if (e.target === $("about")) $("about").close(); };
+$("close").onclick = () => $("viewer").close();
+$("viewer").onclick = e => { if (e.target === $("viewer")) $("viewer").close(); };
+
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const tabs = b.parentElement;
+  const i = [...tabs.querySelectorAll("button")].indexOf(b);
+  tabs.querySelector(".slider").style.transform = `translateX(${i * 80}px)`;
+  document.querySelectorAll(".tabs").forEach(t => t.classList.toggle("off", t !== tabs));
+  render(b.dataset.filter);
+});
+
+$("checkerBtn").onclick = e =>
+  e.currentTarget.setAttribute("aria-pressed", document.body.classList.toggle("checker"));
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
+  try { localStorage.setItem("theme", t); } catch {}
+}
+let saved;
+try { saved = localStorage.getItem("theme"); } catch {}
+setTheme(saved || "light");
+$("themeBtn").onclick = () => {
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  $("themeBtn").classList.remove("spin");
+  void $("themeBtn").offsetWidth; // restarts the animation
+  $("themeBtn").classList.add("spin");
+};
+
+render("all");
+</script>
+</body>
+</html>
