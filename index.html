@@ -312,6 +312,27 @@ nav a{color:var(--text);text-decoration:none;font-size:.85rem;padding:9px 12px;b
 nav a:hover{background:var(--soft)}
 nav a span{color:var(--muted)}
 #navPill{background:linear-gradient(90deg,var(--accent) 35%,color-mix(in srgb,var(--accent) 25%,transparent))}
+@media (max-width:700px){
+  aside{display:block;width:auto;height:auto;max-height:320px;overflow:hidden;padding:10px}
+  aside h1{font-size:1.1rem;padding:0 8px}
+  aside .under{width:auto;height:1px;margin:8px 0}
+  nav{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;white-space:nowrap}
+  nav small,nav hr{display:none}
+  nav button,nav a{padding:7px 10px}
+  .langRow{margin:0;flex-basis:100%;padding-top:4px}
+  body.nav-off aside{max-height:0;padding-block:0}
+  .content header{padding:8px 14px 0}
+  .content main{padding:16px 14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .bar{row-gap:8px}
+}
+@media (max-width:700px){
+  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  nav button,nav a{text-align:center}
+  .langRow{grid-column:1/-1;justify-content:center}
+  #sideBtn,body.nav-off #sideBtn{position:absolute;top:10px;right:10px;left:auto;margin:0}
+  body.nav-off .content header{padding-top:58px}
+}
 </style>
 </head>
 <body data-view="assets">
