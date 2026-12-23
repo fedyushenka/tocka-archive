@@ -113,7 +113,7 @@ dialog[open]{display:flex;align-items:center;justify-content:center;gap:12px;ani
 .about-note{background:none;padding:0;font-size:13px;line-height:1.7;color:var(--muted)}
 #about #aboutClose{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
 #about #aboutClose:hover{background:var(--soft);color:var(--text)}
-body{display:grid;grid-template-columns:220px minmax(0,1fr)}
+body{display:grid;grid-template-columns:260px minmax(0,1fr)}
 aside{position:sticky;top:0;height:100vh;background:var(--panel);box-shadow:var(--shadow);padding:24px 14px}
 nav{display:flex;flex-direction:column;gap:4px}
 nav small{color:var(--muted);font-size:.75rem;padding:0 12px}
@@ -153,11 +153,11 @@ html[lang="ko"] #grid:empty::after{content:"아직 항목이 없습니다"}
 .tabs{--col:80px;grid-template-columns:repeat(4,var(--col));transition:grid-template-columns .3s ease}
 .slider{left:12px;width:calc(var(--col) - 16px);transition:transform .3s ease,width .3s ease}
 html[lang="ko"] .tabs{--col:104px}
-body{grid-template-columns:220px minmax(0,1fr)}
-aside{width:220px;min-width:0;overflow:hidden}
+body{grid-template-columns:260px minmax(0,1fr)}
+aside{width:260px;min-width:0;overflow:hidden}
 body.nav-off{grid-template-columns:0px minmax(0,1fr)}
 body.nav-off aside{transform:translateX(-100%);visibility:hidden}
-#sideBtn{position:fixed;top:24px;left:226px;z-index:6;margin:0;background:transparent;box-shadow:none;color:var(--muted)}
+#sideBtn{position:absolute;top:24px;left:266px;z-index:6;margin:0;background:transparent;box-shadow:none;color:var(--muted)}
 #sideBtn:hover{color:var(--text);background:var(--soft)}
 body.nav-off #sideBtn{left:8px}
 .content header{padding-left:54px}
@@ -174,6 +174,134 @@ body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
 }
 @media (prefers-reduced-motion:reduce){body.ready,body.ready aside,body.ready #sideBtn,.tabs,.slider{transition:none}}
 .tabs button{padding-inline:0;white-space:nowrap}
+.langRow{display:flex;align-items:center;gap:8px;margin:8px 0 0 12px;flex-shrink:0}
+.langRow #uiLang{margin:0}
+.langRow #infoBtn{width:34px;height:34px;border-radius:50%;background:var(--soft);box-shadow:none;text-align:center;flex-shrink:0}
+@media (max-width:700px){.langRow{margin:0 0 0 8px}}
+#bgBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px}
+#bgBtn[hidden]{display:none}
+#bgBtn svg{color:var(--muted);opacity:.55;border-radius:3px}
+#bgBtn[aria-pressed="true"] svg{color:var(--accent);opacity:1}
+#about .box{max-height:92vh;overflow:auto}
+.about-note strong{color:var(--text)}
+.credit{border-top:1px solid var(--line);padding-top:12px;font-size:11px;line-height:1.6;color:var(--muted)}
+.credit a{color:var(--accent)}
+.about-note strong{display:block;margin-top:12px}
+#operator:not([hidden]){display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);gap:16px;align-items:start}
+.portrait{position:sticky;top:20px;margin:0;background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:center}
+.portrait img{width:100%;height:70vh;object-fit:contain}
+.portrait figcaption{font-weight:700;font-size:1.2rem;padding-top:8px}
+.portrait p{overflow-wrap:anywhere;padding:80px 0}
+#opInfo{display:flex;flex-direction:column;gap:14px}
+#opInfo h3{font-size:.95rem;margin:14px 0 4px;color:var(--accent)}
+#opInfo p{color:var(--text);font-size:.9rem;margin:0 0 4px}
+dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:8px 0 0}
+dt{color:var(--muted)}
+dd{margin:0}
+@media (max-width:900px){#operator:not([hidden]){grid-template-columns:1fr}.portrait{position:static}.portrait img{height:55vh}}
+#operator:not([hidden]){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.portrait img{height:calc(100vh - 150px);min-height:420px}
+.portrait img[hidden],.portrait p[hidden]{display:none}
+#opInfo{font-size:13px}
+#opInfo article{padding:14px 16px}
+#opInfo h2{font-size:.9rem}
+#opInfo h3{font-size:13px}
+#opInfo p{font-size:12.5px}
+#opInfo :is(th,td){padding:6px 4px}
+#opInfo th{font-size:11px}
+#opInfo dl{grid-template-columns:90px 1fr;gap:4px 10px}
+#elite{display:grid;grid-template-columns:1fr 1fr;position:relative;width:180px;margin:0 auto 8px;padding:3px;background:var(--soft);border-radius:999px}
+#elite span{position:absolute;top:3px;bottom:3px;left:3px;width:87px;border-radius:999px;background:var(--accent);transition:transform .3s ease}
+#elite:has([data-elite="2"][aria-pressed="true"]) span{transform:translateX(100%)}
+#elite button{position:relative;background:none;padding:5px 0;border-radius:999px;font-size:.8rem}
+#elite button[aria-pressed="true"]{color:#fff;font-weight:700}
+@media (max-width:900px){#operator:not([hidden]){grid-template-columns:minmax(0,1fr)}.portrait img{height:65vh;min-height:0}}
+#opInfo article > dl:first-child{margin-top:0}
+#opInfo dl{grid-template-columns:100px 1fr}
+#opInfo dl.profile{margin:0}
+.profile a,#opInfo #epLink{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#opInfo #epLink{background:none;padding:0;font-size:inherit;border-radius:2px}
+#ep .box{position:relative;width:min(420px,90vw);min-height:220px;padding:44px 24px 24px;text-align:center}
+#ep h2{font-size:1.1rem;margin:0}
+#epClose{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;background:none;font-size:1.3rem;line-height:1}
+#opInfo dl.basic{grid-template-columns:130px 1fr;gap:8px 10px}
+.portrait{position:static}
+#opLong{font-size:13px;padding:18px 18px;min-width:0}
+#opLong h2{font-size:1.05rem;margin:28px 0 8px;padding-top:20px;border-top:1px solid var(--line)}
+#opLong h2:first-child{margin-top:0;padding-top:0;border:none}
+#opLong h3{font-size:13px;color:var(--accent);margin:18px 0 4px}
+#opLong p{color:var(--text);font-size:13px;margin:0 0 8px}
+#opLong .scroll{overflow-x:auto;margin-bottom:10px}
+#opLong :is(th,td){padding:6px 8px;width:auto;font-weight:400}
+#opLong th{color:var(--muted);font-size:11px;font-weight:700}
+#opLong td:first-child{font-weight:700}
+#opLong tr+tr:nth-child(odd){background:var(--soft)}
+.opLeft{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:900px){.opLeft{display:contents}#opInfo{order:1}#opLong{order:2}}
+#opLong details{background:var(--soft);border-radius:10px;margin-top:8px;padding:0 12px}
+#opLong summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;cursor:pointer;list-style:none;font-weight:700;color:var(--accent)}
+#opLong summary::-webkit-details-marker{display:none}
+#opLong summary::after{content:"+";font-size:1.2rem;line-height:1;color:var(--muted)}
+#opLong details[open] summary::after{content:"−"}
+#opLong details .scroll{background:var(--panel);border-radius:8px}
+#opImg{cursor:zoom-in}
+.stage,.stage.zoom{display:flex;height:72vh;overflow:auto}
+.stage #full,.stage.zoom #full{margin:auto;flex-shrink:0;min-width:0;min-height:0}
+#faces{max-height:72vh}
+.zoomRow{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted)}
+#zoom{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer}
+#zoomText{width:44px;text-align:right;font-size:.8rem}
+@media (max-width:600px){.stage,.stage.zoom{height:58vh}}
+.stage,.stage.zoom{overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.stage:active{cursor:grabbing}
+.stage #full,.stage.zoom #full{width:100%;height:100%;cursor:inherit}
+#ep hr{border:none;height:1px;background:var(--line);margin:14px 0}
+#epImg{display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:10px}
+#ep .box{width:min(820px,94vw);max-width:94vw;max-height:92vh;overflow:auto}
+.epBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;text-align:left}
+#epImg{width:100%;max-height:none}
+.epBody p{overflow-wrap:anywhere}
+#epInfo{font-size:13px}
+.epFacts{grid-template-columns:120px 1fr;gap:9px 10px;margin:0}
+#epInfo h3{font-size:.9rem;color:var(--accent);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:640px){.epBody{grid-template-columns:minmax(0,1fr)}}
+.epLeft{display:flex;flex-direction:column;gap:12px;min-width:0}
+.epCard{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:13px}
+.epCard h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:.9rem}
+.epCard p{margin:0}
+#lyrics p{color:var(--muted);line-height:1.7;margin:0 0 12px}
+#lyrics .btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:999px;font-weight:700}
+#epVideo{display:block;width:100%;aspect-ratio:16/9;border:none;border-radius:8px}
+#ytLink{display:inline-block;margin-top:8px;color:var(--accent)}
+#ytThumb{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#111}
+#ytThumb > *{grid-area:1/1}
+#ytThumb img{width:100%;height:100%;object-fit:cover}
+#ytThumb span{display:grid;place-items:center;width:54px;height:38px;border-radius:10px;background:#000b;color:#fff;z-index:1}
+#opInfo .stars{color:#e8b21a;letter-spacing:2px;font-size:1rem}
+#opInfo .stars + h2{font-size:1.15rem;margin:4px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chip{display:inline-block;margin:0 6px 2px 0;padding:1px 9px;border-radius:6px;background:var(--accent);color:#fff}
+.portrait .intro{font-size:13px;line-height:1.6;margin:6px 0 0}
+.portrait .intro p{padding:0;margin:4px 0}
+.portrait .intro em{color:var(--muted)}
+#file:not([hidden]){display:flex;flex-direction:column;gap:10px;max-width:760px}
+#file details{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:0 18px}
+#file summary{display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font-weight:700}
+#file summary::-webkit-details-marker{display:none}
+#file summary small{color:var(--muted);font-weight:400}
+#file summary::after{content:"+";margin-left:auto;font-size:1.3rem;line-height:1;color:var(--muted)}
+#file details[open] summary::after{content:"−"}
+#file details > .text{padding:12px 0;border-top:1px solid var(--line);line-height:1.9;font-size:.9rem}
+#file details > button{display:block;margin:0 0 14px auto}
+#file details > p{margin:0 0 14px}
+#file > a{color:var(--accent);margin-top:6px}
+#file details > .unlock{color:var(--muted);font-size:.8rem;margin:0 0 10px}
+#file details > .btn{display:inline-block;margin:0 0 14px}
+#origBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px;background:var(--panel);box-shadow:var(--shadow);color:var(--muted)}
+#origBtn[aria-pressed="true"]{color:var(--accent)}
+body:not([data-view="file"]) #origBtn{display:none}
+#file details > button[hidden]{display:none}
+#file .head{display:flex;flex-direction:column;gap:2px;min-width:0}
+#file summary .unlock{font-size:.78rem;font-weight:400;color:var(--muted)}
 </style>
 </head>
 <body data-view="assets">
@@ -189,10 +317,13 @@ body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
     <button data-view="operator">Operator</button>
     <button data-view="file">File</button>
     <button data-view="dialogue">Dialogue</button>
+    <div class="langRow">
+    <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
     <div id="uiLang" role="group" aria-label="Language">
       <span></span>
       <button data-ui="en" aria-pressed="true">EN</button>
       <button data-ui="ko" aria-pressed="false">KR</button>
+    </div>
     </div>
   </nav>
 </aside>
@@ -213,17 +344,21 @@ body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
     <span id="count"></span>
     <span class="spacer"></span>
     <button id="checkerBtn" aria-label="Checkered background" title="Checkered background" aria-pressed="false"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M0 0h6v6H0zM12 0h6v6h-6zM6 6h6v6H6zM0 12h6v6H0zM12 12h6v6h-6z"/></svg></button>
+    <button id="origBtn" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M8.5 3v2M11 5c-1 4-4 7-8 9M5 8c1 3 4 5 7 6M13 21l4-10 4 10M14.5 18h5"/></svg></button>
     <button id="themeBtn">
       <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.500 19 5"/></svg>
     </button>
-    <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
   </div>
 </header>
 <main>
   <section id="assets"><div class="grid" id="grid"></div></section>
-  <section id="operator" class="cards" hidden></section>
-  <section id="file" class="cards" hidden></section>
+  <section id="operator" hidden>
+    <div class="opLeft"><figure class="portrait"><div id="elite" role="group" aria-label="Elite art"><span></span><button data-elite="1" aria-pressed="true">Elite 1</button><button data-elite="2" aria-pressed="false">Elite 2</button></div><img id="opImg" alt="Tocka"><p id="opMissing" hidden></p><figcaption>Tocka/<span lang="zh">冻河</span></figcaption><div class="intro"><p>Support Operator Tocka, using his skills to make ends meet.</p><p><em>From that moment on, he had both nothing and everything.</em></p></div></figure>
+    <article id="opLong"></article></div>
+    <div id="opInfo"></div>
+  </section>
+  <section id="file" hidden></section>
   <section id="dialogue" hidden>
     <div id="langs" class="bar"></div>
     <div class="sheet"><table><thead><tr><th>Line</th><th>Transcript</th></tr></thead><tbody id="lines"></tbody></table></div>
@@ -234,10 +369,31 @@ body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
 <dialog id="about" aria-label="About">
   <div class="box">
     <p>Curated by @fedyushenka</p>
+    <div class="about-note">Thank you for visiting! I originally built this archive for myself so I wouldn't have to dig through folders anymore, and decided to share it hoping fellow Tocka/Fyodor fans find it useful too. I try to update it whenever I can. <strong>This is a strictly non-profit fan site created solely to gather everything of him in one place.</strong></div>
     <a class="btn" href="https://x.com/fedyushenka" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 3h5l13 18h-5zM19 3h2L5 21H3z"/></svg>Twitter/X</a>
-    <div class="about-note">I try to update this archive whenever new Tocka content or assets are released/shown</div>
     <small class="updated">Last updated: December 2026</small>
+    <div class="credit">Operator info, files, and dialogue were taken from <a href="https://arknights.wiki.gg/wiki/Toska" target="_blank" rel="noopener">Arknights Wiki</a> (CC BY-SA). Tocka and all official assets belong to Hypergryph / Yostar.</div>
     <button id="aboutClose" aria-label="Close">×</button>
+  </div>
+</dialog>
+
+<dialog id="ep" aria-label="EP">
+  <div class="box">
+    <button id="epClose" aria-label="Close">×</button>
+    <h2 lang="ru">Тысячу лет спустя</h2>
+    <hr>
+    <div class="epBody">
+    <div class="epLeft">
+    <img id="epImg" src="cgs/Tysyachu_Let_Spustya.png" alt="Тысячу лет спустя" onerror="this.outerHTML='<p>Add image at ' + this.getAttribute('src') + '</p>'">
+    <section class="epCard"><h3 id="introTitle">Introduction</h3><p lang="zh"><em>还有谁会记得昨日，记得今夜，记得……你？</em></p></section>
+    <section class="epCard"><h3 id="lyricsTitle">Lyrics</h3><div id="lyrics" lang="ru"></div></section>
+    <section class="epCard"><h3>Video</h3>
+      <iframe id="epVideo" data-src="https://www.youtube-nocookie.com/embed/btd8iJhhtRc" title="Тысячу лет спустя" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <a id="ytLink" href="https://youtu.be/btd8iJhhtRc" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+    </section>
+    </div>
+    <div id="epInfo"></div>
+    </div>
   </div>
 </dialog>
 
@@ -250,9 +406,15 @@ body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
     </div>
     <div id="faces"></div>
   </div>
+  <div class="zoomRow">
+    <span aria-hidden="true">−</span>
+    <input id="zoom" type="range" min="50" max="400" value="100" aria-label="Zoom">
+    <span aria-hidden="true">+</span>
+    <output id="zoomText">100%</output>
+  </div>
   <div class="actions">
     <div class="label"><small id="fileid"></small><strong id="caption"></strong></div><span class="spacer"></span>
-    <button id="bgBtn" aria-pressed="false">Transparent background</button>
+    <button id="bgBtn" aria-label="Transparent background" title="Transparent background" aria-pressed="false"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M0 0h6v6H0zM12 0h6v6h-6zM6 6h6v6H6zM0 12h6v6H0zM12 12h6v6h-6z"/></svg></button>
     <button id="download">Download</button>
     <button id="close">Close</button>
     <small id="note" role="status"></small>
@@ -264,25 +426,38 @@ body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
 <script>
 // ===== PASTE DATABASE TEXT HERE =====
 // Paste between the backticks. Line breaks are kept.
-const OPERATOR = {
-  "Stats": ``,
-  "Class / Archetype": ``,
-  "Trait": ``,
-  "Talents": ``,
-  "Skills": ``,
-  "Recruitment text": ``,
-  "Token text": ``,
-};
-const FILES = {
-  "Basic Info": ``,
-  "Physical Exam": ``,
-  "Clinical Analysis": ``,
-  "Archive File 1": ``,
-  "Archive File 2": ``,
-  "Archive File 3": ``,
-  "Archive File 4": ``,
-  "Promotion Record": ``,
-};
+// ===== FILE TEXT: paste between the backticks =====
+// en = your English translation, ko = your Korean one, cn = original Chinese
+const FILES = [
+  { name: "Profile", zh: "客观履历",
+    en: ``,
+    ko: ``,
+    cn: `冻河，本名费奥多尔·弗拉基米罗维奇·■■■■，其余客观履历缺失。` },
+  { name: "Clinical Analysis", zh: "临床诊断分析",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 1", zh: "档案资料一",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 2", zh: "档案资料二",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 3", zh: "档案资料三",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 4", zh: "档案资料四",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Promotion Record", zh: "晋升记录",
+    en: ``,
+    ko: ``,
+    cn: `` },
+];
 // One entry per voice line.
 const VOICE = [
   { title: "Appointed as Assistant", en: ``, ko: ``, ja: ``, ru: ``, zh: `` },
@@ -399,6 +574,7 @@ $("full").onerror = () => {
 
 function open(a) {
   index = list.indexOf(a);
+  resetView();
   $("prev").hidden = index === 0;
   $("next").hidden = index === list.length - 1;
   $("full").parentElement.classList.remove("zoom");
@@ -408,7 +584,7 @@ function open(a) {
   $("viewer").classList.toggle("cg", a.type === "cg");
   const faces = a.type === "sprite" ? [["Default (#1)", a.src], ...Object.entries(a.faces || {})] : [];
   const names = faces.map(f => f[0]);
-  $("faces").hidden = !names.length;
+  $("faces").hidden = names.length < 2;
   $("faces").replaceChildren(...names.map((face, i) => {
     const b = document.createElement("button");
     b.textContent = face;
@@ -431,13 +607,43 @@ function open(a) {
   if (!$("viewer").open) $("viewer").showModal();
 }
 
-$("full").onclick = () => {
+// Zoom with the slider or mouse wheel, and drag the picture to move it.
+let panX = 0, panY = 0, zoom = 100, grab = null;
+function place() {
   const stage = $("full").parentElement;
-  if (stage.classList.toggle("zoom")) {
-    stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
-    stage.scrollTop = 0;
-  }
+  // keep part of the picture inside the box so it can't get lost
+  const maxX = stage.clientWidth * zoom / 200, maxY = stage.clientHeight * zoom / 200;
+  panX = Math.max(-maxX, Math.min(maxX, panX));
+  panY = Math.max(-maxY, Math.min(maxY, panY));
+  $("full").style.transform = `translate(${panX}px, ${panY}px) scale(${zoom / 100})`;
+}
+function setZoom(percent) {
+  percent = Math.max(50, Math.min(400, Math.round(percent)));
+  panX *= percent / zoom;
+  panY *= percent / zoom;
+  zoom = percent;
+  $("zoom").value = percent;
+  $("zoomText").textContent = percent + "%";
+  place();
+}
+function resetView() { panX = panY = 0; setZoom(100); }
+$("zoom").oninput = () => setZoom(Number($("zoom").value));
+const stageBox = $("full").parentElement;
+$("full").draggable = false;
+stageBox.onpointerdown = e => {
+  if (e.button) return;
+  grab = { x: e.clientX - panX, y: e.clientY - panY };
+  stageBox.setPointerCapture(e.pointerId);
 };
+stageBox.onpointermove = e => {
+  if (!grab) return;
+  panX = e.clientX - grab.x;
+  panY = e.clientY - grab.y;
+  place();
+};
+stageBox.onpointerup = stageBox.onpointercancel = () => { grab = null; };
+stageBox.onwheel = e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); };
+stageBox.ondblclick = resetView;
 $("viewer").onclose = () => $("full").parentElement.classList.remove("zoom");
 $("bgBtn").onclick = () => {
   $("checkerBtn").click();
@@ -532,8 +738,6 @@ function fill(id, data) {
     return card;
   }));
 }
-fill("operator", OPERATOR);
-fill("file", FILES);
 
 const LANGS = { en: "English", ko: "Korean", ja: "Japanese", ru: "Russian", zh: "Chinese" };
 function showLines(lang) {
@@ -575,7 +779,11 @@ const KO = {
   "English": "영어", "Korean": "한국어", "Japanese": "일본어", "Russian": "러시아어", "Chinese": "중국어",
   "Default (#1)": "기본 (#1)", "Download": "다운로드", "Close": "닫기", "Transparent background": "투명 배경",
   "Curated by @fedyushenka": "큐레이션: @fedyushenka",
-  "I try to update this archive whenever new Tocka content or assets are released/shown": "새로운 토스카 콘텐츠나 에셋이 공개되면 아카이브를 업데이트하려고 노력합니다",
+  "Thank you for visiting! I originally built this archive for myself so I wouldn't have to dig through folders anymore, and decided to share it hoping fellow Tocka/Fyodor fans find it useful too. I try to update it whenever I can.": "방문해 주셔서 감사합니다! 원래는 폴더를 뒤지지 않으려고 저 혼자 쓰려고 만든 아카이브인데, 다른 토스카/표도르 팬분들께도 도움이 되길 바라며 공개하게 되었습니다. 시간이 날 때마다 업데이트하겠습니다.",
+  "This is a strictly non-profit fan site created solely to gather everything of him in one place.": "이곳은 그에 관한 모든 것을 한곳에 모으기 위해 만든 완전한 비영리 팬 사이트입니다.",
+  "Operator info, files, and dialogue were taken from": "오퍼레이터 정보, 파일, 대사 출처:",
+  "(CC BY-SA). Tocka and all official assets belong to Hypergryph / Yostar.": "(CC BY-SA). 토스카 및 모든 공식 에셋의 권리는 Hypergryph / Yostar에 있습니다.",
+  "Arknights Wiki": "Arknights Wiki",
   "Last updated: December 2026": "마지막 업데이트: 2026년 12월",
   "Your browser blocks downloads from a local file. Right-click the image and choose Save image as.": "브라우저가 로컬 파일 다운로드를 차단합니다. 이미지를 마우스 오른쪽 버튼으로 클릭한 뒤 ‘이미지를 다른 이름으로 저장’을 선택하세요."
 };
@@ -607,6 +815,7 @@ function setLanguage(lang) {
   document.querySelectorAll("[data-ui]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ui === lang));
   showLines(lang);
   translatePage();
+  renderFiles();
   requestAnimationFrame(() => dispatchEvent(new Event("resize")));
   try { localStorage.setItem("lang", lang); } catch {}
 }
@@ -645,6 +854,332 @@ let side;
 try { side = localStorage.getItem("sidebar"); } catch {}
 setSidebar(side !== "closed");
 $("sideBtn").onclick = () => setSidebar(document.body.classList.contains("nav-off"));
+// ===== OPERATOR INFO: each pair is ["English", "Korean"] =====
+// Summarized from https://arknights.wiki.gg/wiki/Toska (skill and talent names there are unofficial).
+function el(tag, pair) {
+  const e = document.createElement(tag);
+  if (Array.isArray(pair)) { KO[pair[0]] = pair[1]; e.textContent = pair[0]; }
+  else if (pair) e.textContent = pair;
+  return e;
+}
+function panel(title, ...body) {
+  const a = el("article");
+  a.append(...(title ? [el("h2", title)] : []), ...body);
+  $("opInfo").append(a);
+}
+function facts(rows) {
+  const dl = el("dl");
+  rows.forEach(([k, v]) => dl.append(el("dt", k), el("dd", v)));
+  return dl;
+}
+const wiki = el("a", ["A feeling akin to great sadness in Russian", "러시아어로 깊은 슬픔에 가까운 감정"]);
+wiki.href = "https://en.wiktionary.org/wiki/%D1%82%D0%BE%D1%81%D0%BA%D0%B0";
+wiki.target = "_blank";
+wiki.rel = "noopener";
+const epLink = el("button", "Тысячу лет спустя");
+epLink.id = "epLink";
+epLink.lang = "ru";
+epLink.onclick = () => $("ep").showModal();
+$("epClose").onclick = () => $("ep").close();
+$("ep").onclick = e => { if (e.target === $("ep")) $("ep").close(); };
+const profile = facts([
+  [["Etymology", "어원"], ""],
+  ["EP", ""],
+  [["Internal name", "내부 이름"], "char_4244_tocka"],
+  [["File no.", "파일 번호"], "US50"],
+  [["Illustrator", "일러스트레이터"], "AerialB"],
+]);
+profile.className = "profile";
+const values = profile.querySelectorAll("dd");
+values[0].append(wiki);
+values[1].append(epLink);
+
+panel(null, profile);
+
+const card = facts([
+  [["Class", "클래스"], ["Supporter", "서포터"]],
+  [["Branch", "세부 직군"], ["Supportive Ranger", "지원 사수 (Supportive Ranger)"]],
+  [["Faction", "소속"], ["Ursus", "우르수스"]],
+  [["Position", "배치 위치"], ""],
+  [["Tags", "태그"], ""],
+  [["Trait", "특성"], ["Can use Trigger Effects to help in combat", "트리거 효과를 사용해 전투를 지원할 수 있음"]],
+  [["How to obtain", "획득 방법"], ["[CN] Standard Headhunting", "[CN] 일반 헤드헌팅"]],
+]);
+card.className = "basic";
+const chip = pair => { const c = el("span", pair); c.className = "chip"; return c; };
+const cells = card.querySelectorAll("dd");
+cells[3].append(chip(["Ranged", "원거리"]));
+cells[4].append(chip(["Support", "지원"]), chip(["Nuker", "누커"]));
+const stars = el("div", "★★★★★★");
+stars.className = "stars";
+stars.setAttribute("aria-label", "6 stars");
+panel(null, stars, el("h2", "Tocka (Тоска)"), card);
+
+const basic = facts([
+  [["Gender", "성별"], ["Male", "남성"]],
+  [["Combat Experience", "전투 경험"], ["None", "없음"]],
+  [["Place of Birth", "출신지"], ["Ursus", "우르수스"]],
+  [["Date of Birth", "생일"], ["December 27th", "12월 27일"]],
+  [["Race", "종족"], ["Ursus", "우르수스"]],
+  [["Height", "신장"], "189 cm"],
+]);
+basic.className = "basic";
+panel(["Basic Info", "기본 정보"], basic,
+  el("h3", ["Infection Status", "감염 상태"]),
+  el("p", ["Originium crystals distributed across skin surface, confirmed Infected by medical examination.", "체표면에 오리지늄 결정이 분포되어 있으며, 의학 검사 결과 감염자로 확인됨."]));
+
+const exam = facts([
+  [["Physical Strength", "물리적 강도"], ["Average", "보통"]],
+  [["Mobility", "전장 기동력"], ["Standard", "표준"]],
+  [["Endurance", "생리적 내성"], ["Standard", "표준"]],
+  [["Tactical Acumen", "전술 입안"], ["Standard", "표준"]],
+  [["Combat Skill", "전투 기술"], ["Standard", "표준"]],
+  [["Originium Arts Assimilation", "오리지늄 아츠 적응성"], ["Excellent", "우수"]],
+]);
+exam.className = "basic";
+panel(["Physical Exam", "신체검사"], exam);
+
+// ===== FULL OPERATOR DETAILS (long section under the picture) =====
+function add(...nodes) { $("opLong").append(...nodes); }
+function heading(pair) { add(el("h2", pair)); }
+function grid(rows) {
+  const box = el("div"), t = el("table");
+  box.className = "scroll";
+  rows.forEach((row, i) => {
+    const tr = el("tr");
+    tr.append(...row.map(c => el(i ? "td" : "th", c)));
+    t.append(tr);
+  });
+  box.append(t);
+  add(box);
+}
+function text(title, body) { if (title) add(el("h3", title)); add(el("p", body)); }
+
+heading(["Overview", "개요"]);
+grid([
+  [["Rarity", "희귀도"], ["Class", "클래스"], ["Archetype", "세부 직군"], ["Position", "배치 위치"], ["Tags", "태그"]],
+  ["6★", ["Supporter", "서포터"], ["Supportive Ranger", "지원 사수 (Supportive Ranger)"], ["Ranged", "원거리"], ["Support, Nuker", "지원, 누커"]],
+]);
+text(["Trait", "특성"], ["Can use Trigger effects to help in combat", "트리거 효과를 사용해 전투를 지원할 수 있음"]);
+
+heading(["Stats", "능력치"]);
+grid([
+  [["Stat", "능력치"], ["Base", "초기"], ["Elite 1", "1정예화"], ["Elite 2", "2정예화"]],
+  ["HP", "661–973", "973–1315", "1315–1687"],
+  [["ATK", "공격력"], "361–517", "517–664", "664–801"],
+  [["DEF", "방어력"], "104–150", "150–198", "198–225"],
+  [["RES", "마법 저항"], "10", "10", "10"],
+  [["DP cost", "배치 코스트"], "15", "15", "17"],
+]);
+grid([
+  [["Block", "저지 수"], ["Redeploy", "재배치 시간"], ["Attack interval", "공격 간격"], ["Trust bonus", "신뢰도 보너스"]],
+  ["1", ["70 s", "70초"], ["2.1 s", "2.1초"], ["HP +200, ATK +50", "HP +200, 공격력 +50"]],
+]);
+
+heading(["Talents", "재능"]);
+text(["Silence of the Night (Elite 1)", "Silence of the Night (1정예화)"], ["When Tocka's own Trigger effect activates, recovers 1 SP and heals one friendly operator in range for 40% of ATK (60% from Potential 3).", "토스카 자신의 트리거 효과가 발동하면 SP를 1 회복하고 범위 내 아군 1명을 공격력의 40%만큼 치료한다 (잠재능력 3부터 60%)."]);
+text(["Silence of the Night (Elite 2)", "Silence of the Night (2정예화)"], ["Same effect, with 2 SP and 80% of ATK (100% from Potential 3).", "같은 효과이며 SP 2, 공격력의 80% (잠재능력 3부터 100%)."]);
+text(["Imprints in the Snow (Elite 2)", "Imprints in the Snow (2정예화)"], ["The next basic attack after a Trigger effect deals splash damage and applies 20% Enfeeble for 6 s (8 s from Potential 5). The target takes 80% of ATK as Arts damage per second during it.", "트리거 효과 발동 후 다음 일반 공격이 범위 피해를 주고 6초간(잠재능력 5부터 8초) 20% 허약을 부여한다. 그동안 대상은 매초 공격력의 80%만큼 마법 피해를 받는다."]);
+
+heading(["Skills", "스킬"]);
+const RANK = ["Rank", "랭크"], SP0 = ["Initial SP", "초기 SP"], SP = ["SP cost", "필요 SP"];
+const ranks = rows => rows.map((r, i) => [String(i + 1), ...r.map(String)]);
+text("A Man With Nothing", ["Auto. Applies Trigger to 2 operators (3 from Rank 8). When attacked, the target gains a Barrier that decays over 10 s and stuns the attacker for 3 s.", "자동 발동. 오퍼레이터 2명에게 트리거를 부여한다(랭크 8부터 3명). 대상이 공격받으면 10초에 걸쳐 감소하는 보호막을 얻고 공격자를 3초간 기절시킨다."]);
+grid([[RANK, SP0, SP, ["Barrier (ATK)", "보호막 (공격력)"]], ...ranks([
+  [5,21,"120%"],[5,20,"130%"],[6,19,"140%"],[6,18,"160%"],[7,17,"170%"],[7,16,"180%"],[8,15,"190%"],[8,14,"210%"],[8,13,"230%"],[8,12,"250%"]])]);
+text("A Heart Longing to Howl", ["Auto, unlocked at Elite 1. Applies Trigger to 1 operator. When their skill is ready, they gain ASPD for 15 s and the skill auto-activates.", "자동 발동, 1정예화 해금. 오퍼레이터 1명에게 트리거를 부여한다. 대상의 스킬이 준비되면 15초간 공격 속도가 증가하고 스킬이 자동 발동한다."]);
+grid([[RANK, SP0, SP, ["ASPD", "공격 속도"]], ...ranks([
+  [0,10,"+20"],[0,9,"+20"],[0,9,"+25"],[0,8,"+25"],[0,8,"+30"],[0,7,"+30"],[0,6,"+35"],[0,6,"+40"],[0,6,"+45"],[0,5,"+50"]])]);
+text("A Spring Walked Alone", ["Manual, 20 s, unlocked at Elite 2. Gains ASPD and attacks 4 enemies with a stun. Applies a Trigger that grants Tocka and the target an ATK buff decaying over 15 s, then moves on.", "수동 발동, 20초, 2정예화 해금. 공격 속도가 증가하고 적 4명을 공격해 기절시킨다. 토스카와 대상에게 15초에 걸쳐 감소하는 공격력 증가를 주는 트리거를 부여하며, 이후 다른 대상으로 옮겨 간다."]);
+grid([[RANK, SP0, SP, ["ASPD", "공격 속도"], ["Damage", "피해"], ["ATK buff", "공격력 증가"]], ...ranks([
+  [10,30,"+50","160%","+50%"],[10,29,"+50","165%","+50%"],[10,28,"+50","170%","+60%"],[10,27,"+60","175%","+70%"],[10,26,"+60","180%","+70%"],
+  [10,26,"+60","185%","+80%"],[10,25,"+70","190%","+90%"],[11,23,"+70","200%","+100%"],[12,22,"+70","210%","+110%"],[13,20,"+80","220%","+120%"]])]);
+
+heading(["Promotion", "정예화"]);
+grid([
+  [["Promotion", "단계"], ["Level required", "필요 레벨"], "LMD", ["Materials", "재료"]],
+  [["Elite 1", "1정예화"], "50", "30,000", "Supporter Chip ×5, Polyketon ×7, Device ×3"],
+  [["Elite 2", "2정예화"], ["Elite 1, Lv. 80", "1정예화 Lv. 80"], "180,000", "Supporter Dualchip ×4, Nucleic Crystal Sinter ×4, Incandescent Alloy Block ×2"],
+]);
+
+heading(["Potentials", "잠재능력"]);
+grid([
+  [["Potential", "잠재능력"], ["Effect", "효과"]],
+  ["2", ["DP cost −1", "배치 코스트 −1"]],
+  ["3", ["Improves Silence of the Night", "Silence of the Night 강화"]],
+  ["4", ["ATK +40", "공격력 +40"]],
+  ["5", ["Improves Imprints in the Snow", "Imprints in the Snow 강화"]],
+  ["6", ["DP cost −1", "배치 코스트 −1"]],
+]);
+
+// Each skill is a row that opens when clicked.
+[...$("opLong").querySelectorAll("h3")]
+  .filter(h => h.nextElementSibling?.nextElementSibling?.className === "scroll")
+  .forEach(h => {
+  const d = el("details"), title = el("summary"), body = h.nextElementSibling, table = body.nextElementSibling;
+    h.before(d);
+    title.append(...h.childNodes);
+    d.append(title, body, table);
+    h.remove();
+  });
+
+KO["Introduction"] = "소개";
+KO["Lyrics"] = "가사";
+const lyricsNote = el("p", ["We don't own the rights to these lyrics, so they aren't copied here. You can read them on the Arknights Wiki.", "이 가사의 저작권은 저희에게 없어 여기에 옮기지 않았습니다. Arknights Wiki에서 확인하실 수 있습니다."]);
+const lyricsLink = el("a", ["Read the lyrics ↗", "가사 보러 가기 ↗"]);
+lyricsLink.className = "btn";
+lyricsLink.href = "https://arknights.wiki.gg/wiki/Tysyachu_Let_Spustya";
+lyricsLink.target = "_blank";
+lyricsLink.rel = "noopener";
+$("lyrics").append(lyricsNote, lyricsLink);
+
+// The video loads when the EP pop-up opens, and stops when it closes.
+KO["Video"] = "영상";
+KO["Watch on YouTube ↗"] = "YouTube에서 보기 ↗";
+// YouTube refuses to play inside a file opened from a computer (Error 153),
+// so show a clickable thumbnail there. The real player is used once the site is online.
+if (location.protocol === "file:") {
+  const thumb = el("a");
+  thumb.id = "ytThumb";
+  thumb.href = $("ytLink").href;
+  thumb.target = "_blank";
+  thumb.rel = "noopener";
+  thumb.setAttribute("aria-label", "Watch on YouTube");
+  const picture = el("img");
+  picture.src = "https://i.ytimg.com/vi/btd8iJhhtRc/hqdefault.jpg";
+  picture.alt = "";
+  thumb.append(picture, el("span", "▶"));
+  $("epVideo").replaceWith(thumb);
+}
+$("epLink").addEventListener("click", () => { if ($("epVideo")) $("epVideo").src = $("epVideo").dataset.src; });
+$("ep").addEventListener("close", () => $("epVideo")?.removeAttribute("src"));
+
+// ===== EP pop-up info =====
+const epRows = rows => { const d = facts(rows); d.className = "epFacts"; return d; };
+$("epInfo").append(
+  epRows([
+    [["Alternate titles", "다른 제목"], "Тысячу лет спустя"],
+    [["Release date", "발매일"], "2026/11/01"],
+    [["Associated chars.", "관련 캐릭터"], "Tocka"],
+  ]),
+  el("h3", ["General Information", "기본 정보"]),
+  epRows([
+    [["Length", "길이"], "4:16"],
+    [["Performer", "가창"], "Julia Avrutskaia"],
+    [["Composer", "작곡"], "Sterling Maffe"],
+    [["Arranger", "편곡"], "Sterling Maffe"],
+    [["Lyricist", "작사"], "Sterling Maffe"],
+    [["Producer", "프로듀서"], "Sterling Maffe"],
+  ]),
+);
+
+KO["Support Operator Tocka, using his skills to make ends meet."] = "자신의 기술로 생계를 이어 가는 서포터 오퍼레이터 토스카.";
+KO["From that moment on, he had both nothing and everything."] = "그 순간부터, 그는 아무것도 가지지 못했고 또한 모든 것을 가졌다.";
+
+// ===== FILE TABS =====
+KO["Profile"] = "객관적 이력";
+let showOriginal = false;
+const trust = n => [`Have at least ${n}% Trust with Tocka`, `토스카 신뢰도 ${n}% 이상`];
+const UNLOCK = {
+  "Clinical Analysis": trust(25),
+  "Archive File 1": trust(50),
+  "Archive File 2": trust(100),
+  "Archive File 3": trust(150),
+  "Archive File 4": ["Have 200% Trust with Tocka", "토스카 신뢰도 200%"],
+  "Promotion Record": ["Promote Tocka to Elite 2", "토스카 2정예화"],
+};
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const area = el("textarea");
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+}
+const fileTabs = FILES.map(file => {
+  const d = el("details"), title = el("summary"), name = el("span"), content = el("div"), button = el("button");
+  const head = el("span");
+  head.className = "head";
+  head.append(name);
+  title.append(head);
+  d.append(title);
+  if (UNLOCK[file.name]) {
+    const note = el("small", UNLOCK[file.name]);
+    note.className = "unlock";
+    head.append(note);
+  }
+  d.append(content, button);
+  $("file").append(d);
+  return { file, name, content, button };
+});
+function renderFiles() {
+  const ko = uiLang === "ko";
+  fileTabs.forEach(({ file, name, content, button }) => {
+    const body = (showOriginal ? file.cn : ko ? file.ko : file.en).trim();
+    name.textContent = showOriginal ? file.zh : ko ? KO[file.name] || file.name : file.name;
+    name.lang = showOriginal ? "zh" : uiLang;
+    content.textContent = body || (ko ? "여기에 텍스트를 붙여넣으세요" : "Paste text here");
+    content.className = body ? "text" : "text empty";
+    content.lang = name.lang;
+    button.textContent = ko ? "복사" : "Copy";
+    button.hidden = !body;
+    button.onclick = async () => {
+      const ok = await copyText(body);
+      button.textContent = ok ? (ko ? "복사됨 ✓" : "Copied ✓") : (ko ? "복사 실패" : "Copy failed");
+      setTimeout(() => { button.textContent = ko ? "복사" : "Copy"; }, 1500);
+    };
+  });
+  $("origBtn").setAttribute("aria-pressed", showOriginal);
+  $("origBtn").title = showOriginal ? (ko ? "번역 보기" : "Show translation") : (ko ? "중국어 원문 보기" : "Show original Chinese");
+  $("origBtn").setAttribute("aria-label", $("origBtn").title);
+}
+$("origBtn").onclick = () => { showOriginal = !showOriginal; renderFiles(); };
+renderFiles();
+
+// Pictures for the Elite 1 / Elite 2 switch. Change a path to use another file.
+const ELITE_ART = {
+  1: "sprites/avg_4244_tocka_1#1$2.png",   // default sprite, with weapon
+  2: "sprites/立绘_冻河_2.png",
+};
+KO["Elite 1"] = "1정예화";
+KO["Elite 2"] = "2정예화";
+function showElite(n) {
+  const path = ELITE_ART[n];
+  $("opMissing").hidden = true;
+  $("opImg").hidden = false;
+  $("opImg").dataset.path = path;
+  $("opImg").src = url(path);
+  document.querySelectorAll("[data-elite]").forEach(x => x.setAttribute("aria-pressed", x.dataset.elite == n));
+}
+$("opImg").onerror = () => {
+  $("opImg").hidden = true;
+  $("opMissing").hidden = false;
+  $("opMissing").textContent = "Add image at " + $("opImg").dataset.path;
+};
+document.querySelectorAll("[data-elite]").forEach(x => x.onclick = () => showElite(x.dataset.elite));
+showElite(1);
+
+// Clicking the picture opens the same pop-up as the sprites; its arrows switch between the two.
+KO["(Elite 1)"] = "(1정예화)";
+KO["(Elite 2)"] = "(2정예화)";
+let listBeforeElite;
+$("opImg").onclick = () => {
+  const items = [
+    { type: "sprite", name: "Tocka (Elite 1)", src: ELITE_ART[1], faces: ASSETS[0].faces },
+    { type: "sprite", name: "Tocka (Elite 2)", src: ELITE_ART[2] },
+  ];
+  listBeforeElite = list;
+  list = items;
+  const current = document.querySelector('[data-elite][aria-pressed="true"]').dataset.elite;
+  open(items[current - 1]);
+};
+$("viewer").addEventListener("close", () => {
+  if (listBeforeElite) list = listBeforeElite;
+  listBeforeElite = null;
+});
+
 let savedLang;
 try { savedLang = localStorage.getItem("lang"); } catch {}
 if (savedLang === "ko") setLanguage("ko");
