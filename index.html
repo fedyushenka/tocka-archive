@@ -384,6 +384,16 @@ html[lang="ko"] #log:empty::after{content:"아직 항목이 없습니다"}
 aside h1{display:flex;align-items:center;gap:10px}
 #logo{flex:none;width:38px;height:38px;object-fit:contain}
 @media (max-width:700px){#logo{width:28px;height:28px}}
+/* About tab in the Room */
+#journey article{max-width:760px;padding:28px 30px}
+#journey article{display:flex;align-items:flex-start;gap:32px}
+#journey article > img{flex:none;width:140px;height:140px;margin:7px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 5px var(--panel),0 0 0 7px var(--accent)}
+.story{flex:1;min-width:0}
+.story > strong{display:block;margin:4px 0 10px;color:var(--accent);font-size:1rem;overflow-wrap:anywhere}
+@media (max-width:700px){#journey article{flex-direction:column;align-items:center;gap:18px}.story{width:100%}.story > strong{text-align:center}}
+#journey h2{margin:0 0 14px;font-size:1.35rem;overflow-wrap:anywhere}
+#journey .text{line-height:1.95;font-size:.95rem}
+@media (max-width:700px){#journey article{padding:22px 20px}}
 </style>
 </head>
 <body data-view="assets">
@@ -405,6 +415,7 @@ aside h1{display:flex;align-items:center;gap:10px}
     <small>Fedyushenka's Room</small>
     <button data-view="collection">My Collection</button>
     <button data-view="log">Log</button>
+    <button data-view="journey">About</button>
     <div class="langRow">
     <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
     <div id="uiLang" role="group" aria-label="Language">
@@ -463,6 +474,7 @@ aside h1{display:flex;align-items:center;gap:10px}
   </section>
   <section id="collection" hidden><div class="grid" id="shelf"></div></section>
   <section id="log" hidden></section>
+  <section id="journey" hidden></section>
   <section id="operator" hidden>
     <div class="opLeft"><figure class="portrait"><div id="elite" role="group" aria-label="Elite art"><span></span><button data-elite="1" aria-pressed="true">Elite 1</button><button data-elite="2" aria-pressed="false">Elite 2</button></div><img id="opImg" alt="Tocka"><p id="opMissing" hidden></p><figcaption>Tocka/<span lang="zh">冻河</span></figcaption><div class="intro"><p>Support Operator Tocka, using his skills to make ends meet.</p><p><em>From that moment on, he had both nothing and everything.</em></p></div></figure>
     <article id="opLong"></article></div>
@@ -1024,6 +1036,20 @@ const ASSETS = [
   { type: "other", src: "other/other_ (2).png" },
   { type: "other", src: "other/other_ (3).png" },
 ];
+// ===== ABOUT ME: your story, shown in the About tab of your Room =====
+// Write between the backticks. Line breaks are kept; leave an empty line between paragraphs.
+// If you write only one language, delete the words in the other one and yours shows in both.
+// Photos are optional and can go in the "logs" folder: photos: ["logs/me1.jpg"],
+const ABOUT_ME = {
+  picture: "fedyapfp.jpg", // next to index.html, not in a folder
+  name: "Fedyushenka",
+  nameKo: "이타모",
+  title: "My journey with Fyodor",
+  titleKo: "표도르와 함께한 여정",
+  text: `Coming soon!`,
+  textKo: `곧 올릴게요!`,
+  photos: [],
+};
 // ===== LOG: your own little posts =====
 // Add a new { ... }, block for each post. The newest date always shows first.
 // date is year-month-day. Everything else is optional; write only one language if you like.
@@ -1362,7 +1388,7 @@ const navButtons = document.querySelectorAll("nav [data-view]");
 navButtons.forEach(b => b.onclick = () => {
   const view = b.dataset.view;
   navButtons.forEach(x => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-  ["assets", "chibi", "collection", "log", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
+  ["assets", "chibi", "collection", "log", "journey", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
   document.body.dataset.view = view;
   scrollTo(0, 0);
   movePill();
@@ -1786,6 +1812,28 @@ renderShelf("all");
 KO["Log"] = "로그";
 KO["Fedyushenka's Room"] = "이타모의 방";
 const both = (en, ko) => en && ko ? [en.trim(), ko.trim()] : (en || ko || "").trim();
+// Small photos that open the same picture pop-up as My Collection, without Download.
+function photoRow(post) {
+  const row = el("div");
+  row.className = "logPhotos";
+  const item = { type: "cg", kind: "log", name: post.title || post.titleKo || "", src: post.photos[0], more: post.photos.slice(1) };
+  post.photos.forEach((src, i) => {
+    const b = el("button"), img = new Image();
+    b.setAttribute("aria-label", "Photo " + (i + 1));
+    img.alt = "";
+    img.onerror = () => { b.textContent = "Add image at " + src; };
+    img.src = url(src);
+    b.append(img);
+    b.onclick = () => {
+      listBeforeElite = list;
+      list = [item];
+      open(item);
+      $("shots").children[i]?.click();
+    };
+    row.append(b);
+  });
+  return row;
+}
 function openPost(post, date) {
   const body = $("postBody"), time = el("time", date);
   time.dateTime = post.date;
@@ -1796,28 +1844,7 @@ function openPost(post, date) {
     text.className = "text";
     body.append(text);
   }
-  if (post.photos?.length) {
-    const row = el("div");
-    row.className = "logPhotos";
-    // Opens the same picture pop-up as My Collection, without Download.
-    const item = { type: "cg", kind: "log", name: post.title || post.titleKo || "", src: post.photos[0], more: post.photos.slice(1) };
-    post.photos.forEach((src, i) => {
-      const b = el("button"), img = new Image();
-      b.setAttribute("aria-label", "Photo " + (i + 1));
-      img.alt = "";
-      img.onerror = () => { b.textContent = "Add image at " + src; };
-      img.src = url(src);
-      b.append(img);
-      b.onclick = () => {
-        listBeforeElite = list;
-        list = [item];
-        open(item);
-        $("shots").children[i]?.click();
-      };
-      row.append(b);
-    });
-    body.append(row);
-  }
+  if (post.photos?.length) body.append(photoRow(post));
   $("post").showModal();
   $("post").querySelector(".box").scrollTop = 0;
 }
@@ -1848,6 +1875,28 @@ $("post").onclick = e => { if (e.target === $("post")) $("post").close(); };
   row.onclick = () => openPost(post, date);
   $("log").append(row);
 });
+
+// ===== ABOUT TAB =====
+KO["About"] = "소개";
+{
+  const card = el("article"), main = el("div"), me = ABOUT_ME;
+  main.className = "story";
+  if (me.picture) {
+    const img = new Image();
+    img.alt = "";
+    img.onerror = () => img.remove();
+    img.src = url(me.picture);
+    card.append(img);
+  }
+  if (me.name || me.nameKo) main.append(el("strong", both(me.name, me.nameKo)));
+  if (me.title || me.titleKo) main.append(el("h2", both(me.title, me.titleKo)));
+  const story = el("div", both(me.text, me.textKo));
+  story.className = "text";
+  main.append(story);
+  if (me.photos?.length) main.append(photoRow(me));
+  card.append(main);
+  $("journey").append(card);
+}
 
 let savedLang;
 try { savedLang = localStorage.getItem("lang"); } catch {}
