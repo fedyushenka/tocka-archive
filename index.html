@@ -121,7 +121,7 @@ nav small{color:var(--muted);font-size:.75rem;padding:0 12px}
 nav button{background:none;text-align:left;padding:9px 12px}
 nav button[aria-current]{background:var(--soft);color:var(--accent);font-weight:700}
 nav hr{width:100%;border:none;height:1px;background:var(--line);margin:14px 0}
-body:not([data-view="assets"]) :is(.tabs,#count,#checkerBtn){display:none}
+body:not([data-view="assets"]) :is(.tabs:not(#shelfTabs),#count,#checkerBtn){display:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
 article,.sheet{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px}
 article h2{margin:0 0 8px;font-size:1rem}
@@ -334,11 +334,61 @@ nav a span{color:var(--muted)}
   #sideBtn,body.nav-off #sideBtn{position:absolute;top:10px;right:10px;left:auto;margin:0}
   body.nav-off .content header{padding-top:58px}
 }
+/* My Collection tab */
+body:not([data-view="collection"]) #shelfTabs{display:none}
+#shelfTabs,html[lang="ko"] #shelfTabs{--col:120px}
+#shelfTabs .slider{opacity:1}
+.shelfThumb{display:block;width:100%;padding:0;border-radius:0;background:none}
+.thumb.photo{padding:0}
+.thumb.photo img{object-fit:cover}
+.shelfText{padding:8px 12px 12px;overflow-wrap:anywhere}
+.shelfText strong{display:block;font-size:.95rem}
+.shelfText small{display:block;color:var(--muted);line-height:1.5}
+.shelfText a{color:var(--accent)}
+#shelf:empty::after{content:"Nothing here yet";color:var(--muted)}
+html[lang="ko"] #shelf:empty::after{content:"아직 항목이 없습니다"}
+#shots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+#shots[hidden]{display:none}
+#shots button{display:grid;place-items:center;flex:0 1 60px;min-width:0;aspect-ratio:1/1;padding:0;overflow:hidden;border-radius:10px;color:var(--muted);opacity:.6;transition:opacity .2s}
+#shots button:hover{opacity:1}
+#shots button[aria-pressed="true"]{opacity:1;box-shadow:inset 0 0 0 2px var(--accent)}
+#shots img{width:100%;height:100%;object-fit:cover;border:2px solid transparent;border-radius:10px}
+#shots button[aria-pressed="true"] img{border-color:var(--accent)}
+#viewer.shots .stage{height:calc(72vh - 70px)}
+@media (max-width:600px){#viewer.shots .stage{height:calc(58vh - 70px)}}
+@media (max-width:700px){#shelfTabs,html[lang="ko"] #shelfTabs{--col:80px}#shelfTabs button{font-size:.7rem}#shelfTabs .slider{left:6px;width:calc(var(--col) - 4px)}}
+/* Log tab: short rows, each opens a pop-up */
+#log:not([hidden]){display:flex;flex-direction:column;gap:10px;max-width:760px}
+#log button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;text-align:left;background:var(--panel);border-radius:16px;box-shadow:var(--shadow)}
+#log button img{flex:none;width:56px;height:56px;object-fit:cover;border-radius:10px}
+.logMain{flex:1;min-width:0}
+.logMain > *{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logMain strong{font-size:1rem}
+.logMain span{color:var(--muted);font-size:.85rem}
+:is(#log,#post) time{color:var(--accent);font-size:.78rem;font-weight:700}
+#log svg{flex:none;color:var(--muted);transition:color .2s,transform .2s}
+#log button:is(:hover,:focus-visible) svg{color:var(--accent);transform:scale(1.15)}
+#post .box{position:relative;width:min(640px,92vw);padding:30px 28px 28px}
+#post h2{margin:2px 34px 12px 0;font-size:1.25rem;overflow-wrap:anywhere}
+#post .text{line-height:1.9;font-size:.95rem}
+#postClose{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border-radius:50%;background:none;font-size:1.4rem;line-height:1;color:var(--muted)}
+#postClose:hover{background:var(--soft);color:var(--text)}
+@media (prefers-reduced-motion:reduce){#log svg{transition:none}}
+.logPhotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.logPhotos button{display:grid;place-items:center;width:130px;aspect-ratio:1/1;padding:0;overflow:hidden;border-radius:10px;color:var(--muted);font-size:.7rem;overflow-wrap:anywhere}
+.logPhotos img{width:100%;height:100%;object-fit:cover}
+@media (max-width:700px){.logPhotos button{width:calc((100% - 16px)/3)}}
+#log:empty::after{content:"Nothing here yet";color:var(--muted)}
+html[lang="ko"] #log:empty::after{content:"아직 항목이 없습니다"}
+@media (min-width:701px){aside{overflow-y:auto}}
+aside h1{display:flex;align-items:center;gap:10px}
+#logo{flex:none;width:38px;height:38px;object-fit:contain}
+@media (max-width:700px){#logo{width:28px;height:28px}}
 </style>
 </head>
 <body data-view="assets">
 <aside>
-  <h1 id="title"></h1>
+  <h1><img id="logo" src="iconfedya.png" alt="" onerror="this.remove()"><span id="title"></span></h1>
   <hr class="under">
   <nav aria-label="Main">
     <span id="navPill"></span>
@@ -351,6 +401,10 @@ nav a span{color:var(--muted)}
     <button data-view="file">File</button>
     <button data-view="dialogue">Dialogue</button>
     <a href="https://poploongwiki.pages.dev/#/roles/prts%3A%E5%B9%B2%E5%91%98%3A439" target="_blank" rel="noopener">Merch <span aria-hidden="true">↗</span></a>
+    <hr>
+    <small>Fedyushenka's Room</small>
+    <button data-view="collection">My Collection</button>
+    <button data-view="log">Log</button>
     <div class="langRow">
     <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
     <div id="uiLang" role="group" aria-label="Language">
@@ -374,6 +428,13 @@ nav a span{color:var(--muted)}
       <button data-filter="sprite" aria-pressed="false">Sprites</button>
       <button data-filter="cg" aria-pressed="false">CGs</button>
       <button data-filter="other" aria-pressed="false">Other</button>
+    </div>
+    <div class="tabs" id="shelfTabs">
+      <span class="slider"></span>
+      <button data-shelf="all" aria-pressed="true">All</button>
+      <button data-shelf="official" aria-pressed="false">Official</button>
+      <button data-shelf="commission" aria-pressed="false">Commissions</button>
+      <button data-shelf="fan" aria-pressed="false">Fan-Made</button>
     </div>
     <span id="count"></span>
     <span class="spacer"></span>
@@ -400,6 +461,8 @@ nav a span{color:var(--muted)}
       <a class="btn" href="https://prts.wiki/w/%E5%86%BB%E6%B2%B3#%E5%B9%B2%E5%91%98%E6%A8%A1%E5%9E%8B" target="_blank" rel="noopener">Open chibi viewer ↗</a>
     </article>
   </section>
+  <section id="collection" hidden><div class="grid" id="shelf"></div></section>
+  <section id="log" hidden></section>
   <section id="operator" hidden>
     <div class="opLeft"><figure class="portrait"><div id="elite" role="group" aria-label="Elite art"><span></span><button data-elite="1" aria-pressed="true">Elite 1</button><button data-elite="2" aria-pressed="false">Elite 2</button></div><img id="opImg" alt="Tocka"><p id="opMissing" hidden></p><figcaption>Tocka/<span lang="zh">冻河</span></figcaption><div class="intro"><p>Support Operator Tocka, using his skills to make ends meet.</p><p><em>From that moment on, he had both nothing and everything.</em></p></div></figure>
     <article id="opLong"></article></div>
@@ -441,6 +504,13 @@ nav a span{color:var(--muted)}
   </div>
 </dialog>
 
+<dialog id="post" aria-labelledby="postBody">
+  <div class="box">
+    <button id="postClose" aria-label="Close">×</button>
+    <div id="postBody"></div>
+  </div>
+</dialog>
+
 <dialog id="viewer">
   <button class="arrow" id="prev" aria-label="Previous">‹</button>
   <div class="box">
@@ -450,6 +520,7 @@ nav a span{color:var(--muted)}
     </div>
     <div id="faces"></div>
   </div>
+  <div id="shots" role="group" aria-label="Photos" hidden></div>
   <div class="zoomRow">
     <span aria-hidden="true">−</span>
     <input id="zoom" type="range" min="50" max="400" value="100" aria-label="Zoom">
@@ -953,6 +1024,34 @@ const ASSETS = [
   { type: "other", src: "other/other_ (2).png" },
   { type: "other", src: "other/other_ (3).png" },
 ];
+// ===== LOG: your own little posts =====
+// Add a new { ... }, block for each post. The newest date always shows first.
+// date is year-month-day. Everything else is optional; write only one language if you like.
+// Line breaks between the backticks are kept. Photos go in a folder named "logs":
+//   photos: ["logs/package1.jpg", "logs/package2.jpg"],
+const LOGS = [
+  {
+    date: "2026-12-24",
+    title: "My Collection is open!",
+    titleKo: "내 컬렉션 탭을 열었어요!",
+    text: `Added a new tab for my merch. Photos coming soon!`,
+    textKo: `굿즈를 모아 둘 새 탭을 만들었어요. 사진은 곧 올릴게요!`,
+  },
+];
+// ===== MY COLLECTION: your own merch photos =====
+// Put the photos in a folder named "collection", then add one line per photo.
+// kind is "official", "fan" (bought from fans) or "commission" (made for you). Everything after src is optional.
+// More than one picture of the same item? Add them with more, separated by commas:
+//   more: ["collection/photo1-back.jpg", "collection/photo1-box.jpg"],
+// Copy these examples, remove the // in front, and edit them:
+//   { kind: "official", src: "collection/photo1.jpg", name: "Acrylic stand", nameKo: "아크릴 스탠드", note: "Bought in 2026", noteKo: "2026년 구매" },
+//   { kind: "fan", src: "collection/photo2.jpg", name: "Keyring", nameKo: "키링", artist: "@artist", link: "https://x.com/artist" },
+//   { kind: "commission", src: "collection/photo3.jpg", name: "My commission", nameKo: "내 커미션", artist: "@artist", link: "https://x.com/artist" },
+const COLLECTION = [
+  { kind: "fan", src: "collection/keychain1.jpg", more: ["collection/keychain1-back.jpg"], name: "Keychain", nameKo: "키링" },
+  { kind: "fan", src: "collection/keychain2.jpg", more: ["collection/keychain2-back.jpg"], name: "Keychain", nameKo: "키링" },
+  { kind: "fan", src: "collection/standee1.jpg", name: "Little Standee", nameKo: "미니 스탠드" },
+];
 // ==================================
 
 const $ = id => document.getElementById(id);
@@ -1023,6 +1122,7 @@ function open(a) {
   label($("caption"), a.name || "");
   $("fileid").hidden = a.type !== "sprite";
   $("bgBtn").hidden = a.type === "cg";
+  $("download").hidden = Boolean(a.kind); // My Collection photos are display only
   $("viewer").classList.toggle("cg", a.type === "cg");
   const faces = a.type === "sprite" ? [["Default (#1)", a.src], ...Object.entries(a.faces || {})] : [];
   const names = faces.map(f => f[0]);
@@ -1043,6 +1143,25 @@ function open(a) {
       test.onerror = () => b.remove();
       test.src = url(faces[i][1]);
     }
+    return b;
+  }));
+  // Small pictures above the zoom line, only when an item has more than one photo.
+  const shots = a.more?.length ? [a.src, ...a.more] : [];
+  $("shots").hidden = !shots.length;
+  $("viewer").classList.toggle("shots", shots.length > 0);
+  $("shots").replaceChildren(...shots.map((src, i) => {
+    const b = document.createElement("button"), img = new Image();
+    b.setAttribute("aria-label", "Photo " + (i + 1));
+    b.setAttribute("aria-pressed", i === 0);
+    img.alt = "";
+    img.onerror = () => { b.textContent = i + 1; };
+    img.src = url(src);
+    b.append(img);
+    b.onclick = () => {
+      [...$("shots").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      resetView();
+      show(src, a.name || "");
+    };
     return b;
   }));
   show(a.src, a.name || "");
@@ -1243,7 +1362,7 @@ const navButtons = document.querySelectorAll("nav [data-view]");
 navButtons.forEach(b => b.onclick = () => {
   const view = b.dataset.view;
   navButtons.forEach(x => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-  ["assets", "chibi", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
+  ["assets", "chibi", "collection", "log", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
   document.body.dataset.view = view;
   scrollTo(0, 0);
   movePill();
@@ -1611,6 +1730,123 @@ $("opImg").onclick = () => {
 $("viewer").addEventListener("close", () => {
   if (listBeforeElite) list = listBeforeElite;
   listBeforeElite = null;
+});
+
+// ===== MY COLLECTION TAB =====
+KO["My Collection"] = "내 컬렉션";
+KO["Official"] = "공식";
+KO["Fan-Made"] = "팬메이드";
+KO["Commissions"] = "커미션";
+KO["Artist:"] = "작가:";
+COLLECTION.forEach(c => {
+  c.type = "cg"; // the pop-up treats photos like CGs
+  if (c.name && c.nameKo) KO[c.name] = c.nameKo;
+  if (c.note && c.noteKo) KO[c.note] = c.noteKo;
+});
+function renderShelf(kind) {
+  const items = COLLECTION.filter(c => kind === "all" || c.kind === kind);
+  $("shelf").replaceChildren(...items.map(c => {
+    const card = el("div"), button = el("button"), thumb = el("span"), img = new Image();
+    card.className = "card";
+    button.className = "shelfThumb";
+    button.setAttribute("aria-label", c.name || fileName(c.src));
+    thumb.className = "thumb photo";
+    img.alt = c.name || "";
+    img.loading = "lazy";
+    img.onerror = () => { thumb.textContent = "Add image at " + c.src; };
+    img.src = url(c.src);
+    thumb.append(img);
+    button.append(thumb);
+    button.onclick = () => { listBeforeElite = list; list = items; open(c); };
+    card.append(button);
+    if (c.name || c.note || c.artist) {
+      const text = el("div");
+      text.className = "shelfText";
+      if (c.name) text.append(el("strong", c.name));
+      if (c.note) text.append(el("small", c.note));
+      if (c.artist) {
+        const credit = el("small", "Artist: "), who = el(c.link ? "a" : "span", c.artist);
+        if (c.link) { who.href = c.link; who.target = "_blank"; who.rel = "noopener"; }
+        credit.append(who);
+        text.append(credit);
+      }
+      card.append(text);
+    }
+    return card;
+  }));
+}
+document.querySelectorAll("[data-shelf]").forEach((b, i) => b.onclick = () => {
+  document.querySelectorAll("[data-shelf]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelector("#shelfTabs .slider").style.transform = `translateX(calc(var(--col) * ${i}))`;
+  renderShelf(b.dataset.shelf);
+});
+renderShelf("all");
+
+// ===== LOG TAB =====
+KO["Log"] = "로그";
+KO["Fedyushenka's Room"] = "이타모의 방";
+const both = (en, ko) => en && ko ? [en.trim(), ko.trim()] : (en || ko || "").trim();
+function openPost(post, date) {
+  const body = $("postBody"), time = el("time", date);
+  time.dateTime = post.date;
+  body.replaceChildren(time);
+  if (post.title || post.titleKo) body.append(el("h2", both(post.title, post.titleKo)));
+  if (post.text || post.textKo) {
+    const text = el("div", both(post.text, post.textKo));
+    text.className = "text";
+    body.append(text);
+  }
+  if (post.photos?.length) {
+    const row = el("div");
+    row.className = "logPhotos";
+    // Opens the same picture pop-up as My Collection, without Download.
+    const item = { type: "cg", kind: "log", name: post.title || post.titleKo || "", src: post.photos[0], more: post.photos.slice(1) };
+    post.photos.forEach((src, i) => {
+      const b = el("button"), img = new Image();
+      b.setAttribute("aria-label", "Photo " + (i + 1));
+      img.alt = "";
+      img.onerror = () => { b.textContent = "Add image at " + src; };
+      img.src = url(src);
+      b.append(img);
+      b.onclick = () => {
+        listBeforeElite = list;
+        list = [item];
+        open(item);
+        $("shots").children[i]?.click();
+      };
+      row.append(b);
+    });
+    body.append(row);
+  }
+  $("post").showModal();
+  $("post").querySelector(".box").scrollTop = 0;
+}
+$("postClose").onclick = () => $("post").close();
+$("post").onclick = e => { if (e.target === $("post")) $("post").close(); };
+// The rows: date, title, first line of text, first photo, and an "open" icon.
+[...LOGS].sort((a, b) => b.date.localeCompare(a.date)).forEach(post => {
+  const [y, m, d] = post.date.split("-").map(Number);
+  const english = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+  const date = [english, `${y}년 ${m}월 ${d}일`];
+  const row = el("button"), main = el("span"), time = el("time", date);
+  row.setAttribute("aria-haspopup", "dialog");
+  main.className = "logMain";
+  time.dateTime = post.date;
+  main.append(time);
+  if (post.title || post.titleKo) main.append(el("strong", both(post.title, post.titleKo)));
+  if (post.text || post.textKo) main.append(el("span", both(post.text, post.textKo)));
+  if (post.photos?.length) {
+    const img = new Image();
+    img.alt = "";
+    img.loading = "lazy";
+    img.onerror = () => img.remove();
+    img.src = url(post.photos[0]);
+    row.append(img);
+  }
+  row.append(main);
+  row.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>');
+  row.onclick = () => openPost(post, date);
+  $("log").append(row);
 });
 
 let savedLang;
