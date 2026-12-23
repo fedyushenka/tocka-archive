@@ -397,6 +397,7 @@ aside h1{display:flex;align-items:center;gap:10px}
 #journey h2{margin:0 0 14px;font-size:1.35rem;overflow-wrap:anywhere}
 #journey .text{line-height:1.95;font-size:.95rem}
 @media (max-width:700px){#journey article{padding:22px 20px}}
+:is(#file,#dialogue) details.closing summary::after{content:"+"}
 </style>
 </head>
 <body data-view="assets">
@@ -1928,6 +1929,31 @@ KO["About"] = "소개";
   card.append(main);
   $("journey").append(card);
 }
+
+// ===== File and Dialogue rows unfold and fold smoothly =====
+document.querySelectorAll("#file details, #dialogue details").forEach(d => {
+  const summary = d.querySelector("summary");
+  let run;
+  summary.addEventListener("click", e => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    const from = d.offsetHeight, opening = !d.open || d.classList.contains("closing");
+    run?.cancel();
+    d.classList.toggle("closing", !opening);
+    if (opening) d.open = true;
+    const to = opening ? d.offsetHeight : summary.offsetHeight;
+    const timing = { duration: Math.min(480, 240 + Math.abs(to - from) / 5), easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" };
+    d.style.overflow = "hidden";
+    if (opening) d.querySelector(".text").animate({ opacity: [0, 1] }, { ...timing, fill: "none" });
+    run = d.animate({ height: [from + "px", to + "px"] }, timing);
+    run.onfinish = () => {
+      if (!opening) d.open = false;
+      d.classList.remove("closing");
+      d.style.overflow = "";
+      run.cancel(); // back to automatic height
+    };
+  });
+});
 
 let savedLang;
 try { savedLang = localStorage.getItem("lang"); } catch {}
