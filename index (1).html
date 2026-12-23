@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tocka Archive</title>
+<style>
+:root{--bg:#16181c;--panel:#202329;--soft:#2a2e35;--text:#eceef2;--muted:#969ca6;--line:#30343c;--accent:#2ea866;--c1:#202329;--c2:#282c33;--shadow:0 2px 14px #0005;color-scheme:dark}
+:root[data-theme="light"]{--bg:#fcfdfe;--panel:#fff;--soft:#e9edf3;--text:#1f2023;--muted:#77797e;--line:#e9e7e3;--accent:#1b8a4f;--c1:#fff;--c2:#f3f5f8;--shadow:0 4px 20px rgba(0, 0, 0, 0.04);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif}
+header,main{max-width:1200px;margin:auto;padding:24px 20px}
+header{padding-bottom:0}
+h1{margin:0;font-size:1.7rem}
+p{margin:6px 0 16px;color:var(--muted);font-size:.85rem}
+.bar{display:flex;flex-wrap:wrap;gap:4px}
+button,.btn{font:inherit;font-size:.85rem;color:var(--text);background:var(--soft);border:none;border-radius:8px;padding:7px 16px;cursor:pointer;text-decoration:none}
+#download{background:var(--accent);color:#fff;font-weight:700}
+#checkerBtn,#themeBtn{background:var(--panel);border-radius:999px;box-shadow:var(--shadow)}
+#checkerBtn[aria-pressed="true"]{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spacer{flex:1}
+h1{margin-bottom:14px}
+#count{align-self:center;margin-left:8px;color:var(--muted);font-size:.85rem}
+.tabs{display:grid;grid-template-columns:repeat(4,80px);position:relative;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{position:relative;border-radius:999px;background:none;transition:color .25s}
+.tabs button[aria-pressed="true"]{color:#fff;font-weight:700}
+.slider{position:absolute;top:8px;bottom:8px;left:14px;width:70px;border-radius:999px;background:var(--accent);transition:transform .3s ease}
+@media (prefers-reduced-motion:reduce){.slider,.tabs button{transition:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{padding:0;overflow:hidden;text-align:left;background:var(--panel);border:none;border-radius:16px;box-shadow:var(--shadow)}
+.thumb{display:grid;place-items:center;aspect-ratio:1/1;color:var(--muted);padding:8px;text-align:center;overflow-wrap:anywhere}
+.thumb img{width:100%;height:100%;object-fit:contain;min-height:0}
+.thumb.cg{aspect-ratio:16/9}
+.name{display:block;padding:8px 12px 10px;font-size:.95rem;font-weight:700}
+.checker .thumb,.checker #full{background:repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%) 0 0/20px 20px}
+dialog{background:var(--panel);color:var(--text);border:none;border-radius:16px;box-shadow:var(--shadow);padding:16px;max-width:95vw}
+dialog::backdrop{background:#0009}
+#full{display:block;border-radius:8px;max-width:100%;max-height:75vh;margin:auto}
+.actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+.view{display:flex;gap:12px}
+.stage{display:grid;place-items:center;width:min(60vw,460px);height:65vh}
+.stage #full{width:100%;height:100%;min-height:0;object-fit:contain}
+.stage p{text-align:center;overflow-wrap:anywhere}
+#faces{display:flex;flex-direction:column;gap:6px;max-height:65vh;overflow:auto}
+#faces[hidden],#full[hidden]{display:none}
+#faces button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
+dialog[open]{animation:pop .3s cubic-bezier(.2,.9,.3,1.25)}
+dialog[open]::backdrop{animation:fade .3s ease}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}
+.label{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+#fileid{opacity:.5;font-size:.75rem}
+#faces button{flex-shrink:0}
+#faces button[hidden]{display:none}
+dialog{max-width:96vw;max-height:96vh}
+.stage{width:min(72vw,900px);height:80vh;overflow:auto}
+.stage #full{max-width:none;max-height:none;cursor:zoom-in}
+.stage.zoom{display:block}
+.stage.zoom #full{width:200%;height:200%;cursor:zoom-out}
+#faces{max-height:80vh}
+@media (max-width:600px){.view{flex-direction:column}.stage{width:100%;height:65vh}#faces{flex-direction:row;overflow:auto}}
+#bgBtn[aria-pressed="true"]{color:var(--accent);font-weight:700}
+.actions{flex-wrap:wrap}
+.frame{position:relative}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1;box-shadow:0 2px 12px #0003}
+#prev{left:8px}
+#next{right:8px}
+.arrow[hidden]{display:none}
+dialog{background:none;box-shadow:none;padding:0;width:100vw;max-width:100vw;height:100%;max-height:100%}
+dialog[open]{display:flex;align-items:center;justify-content:center;gap:12px;animation:none}
+.box{background:var(--panel);border-radius:16px;padding:16px;min-width:0;max-height:96vh;overflow:auto;animation:pop .3s cubic-bezier(.2,.9,.3,1.25)}
+.arrow{position:static;transform:none;flex-shrink:0;background:var(--panel);color:var(--text)}
+.arrow[hidden]{display:block;visibility:hidden}
+.stage{width:min(64vw,900px)}
+@media (max-width:600px){dialog[open]{gap:4px}.box{padding:8px}.arrow{width:34px;height:34px}.stage{width:100%}.view{width:calc(100vw - 100px)}}
+@media (prefers-reduced-motion:reduce){.box{animation:none}}
+.thumb.cg{padding:0}
+.thumb.cg img{object-fit:cover}
+.tabs{margin-right:8px}
+.tabs.off .slider{opacity:0}
+.slider{transition:transform .3s ease,opacity .2s}
+#grid:empty::after{content:"Nothing here yet";color:var(--muted)}
+.slider{left:12px;width:64px}
+#fileid[hidden]{display:none}
+#note{flex-basis:100%;color:var(--muted)}
+#note:empty{display:none}
+#themeBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px}
+#themeBtn .sun,[data-theme="light"] #themeBtn .moon{display:none}
+[data-theme="light"] #themeBtn .sun{display:block}
+#themeBtn.spin svg{animation:spin .45s ease}
+@keyframes spin{from{opacity:0;transform:rotate(-120deg) scale(.4)}}
+#bgBtn[hidden]{display:none}
+.checker #viewer.cg #full{background:none}
+@media (prefers-reduced-motion:reduce){#themeBtn.spin svg{animation:none}}
+#checkerBtn{display:flex;align-items:center;gap:8px}
+#checkerBtn{justify-content:center;width:40px;height:40px;padding:0;border-radius:8px}
+#checkerBtn svg{color:var(--muted);opacity:.55;border-radius:3px}
+#checkerBtn[aria-pressed="true"] svg{color:var(--accent);opacity:1}
+.note{opacity:.45;font-weight:400}
+#infoBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px;background:var(--panel);box-shadow:var(--shadow)}
+#about .box{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(300px,90vw);padding:24px;text-align:center}
+#about p{margin:0 0 6px;font-size:1rem;font-weight:700;color:var(--text)}
+#about .btn,#about button{border-radius:999px}
+#aboutClose{background:none;color:var(--muted)}
+#about .btn:hover,#about .btn:focus-visible{background:var(--accent);color:#fff}
+.about-note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.85rem;line-height:1.55}
+.updated{opacity:.55;font-size:.75rem}
+#about .box{position:relative;padding:40px 28px 24px;gap:14px}
+#about .btn{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--text);color:var(--panel);font-weight:700}
+#about .btn:hover,#about .btn:focus-visible{background:var(--accent);color:#fff}
+.about-note{background:none;padding:0;font-size:13px;line-height:1.7;color:var(--muted)}
+#about #aboutClose{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
+#about #aboutClose:hover{background:var(--soft);color:var(--text)}
+body{display:grid;grid-template-columns:260px minmax(0,1fr)}
+aside{position:sticky;top:0;height:100vh;background:var(--panel);box-shadow:var(--shadow);padding:24px 14px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav small{color:var(--muted);font-size:.75rem;padding:0 12px}
+nav button{background:none;text-align:left;padding:9px 12px}
+nav button[aria-current]{background:var(--soft);color:var(--accent);font-weight:700}
+nav hr{width:100%;border:none;height:1px;background:var(--line);margin:14px 0}
+body:not([data-view="assets"]) :is(.tabs,#count,#checkerBtn){display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+article,.sheet{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px}
+article h2{margin:0 0 8px;font-size:1rem}
+.text{white-space:pre-line;overflow-wrap:anywhere}
+.empty{color:var(--muted);opacity:.6}
+#langs{margin-bottom:14px}
+#langs button[aria-pressed="true"]{background:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{color:var(--muted);font-size:.8rem}
+th,td{padding:10px 8px;vertical-align:top}
+td:first-child{width:28%;font-weight:700}
+@media (max-width:700px){body{display:block}aside{height:auto;z-index:5;padding:8px;overflow-x:auto}nav{flex-direction:row;align-items:center;white-space:nowrap}nav small{display:none}nav hr{width:1px;height:20px;margin:0 6px;flex-shrink:0}}
+aside h1{font-size:1.25rem;margin:0;padding:0 12px}
+aside .under{border:none;height:1px;background:var(--line);margin:16px 0}
+nav{position:relative}
+#navPill{position:absolute;top:0;left:0;border-radius:8px;background:var(--accent);transition:transform .3s ease,width .3s ease}
+nav button{position:relative;transition:color .25s}
+nav button[aria-current]{background:none;color:#fff}
+#sideBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;margin-right:8px;background:var(--panel);box-shadow:var(--shadow)}
+@media (max-width:700px){aside{display:flex;align-items:center;gap:12px}aside h1{font-size:1rem;padding:0;white-space:nowrap}aside .under{width:1px;height:24px;margin:0;flex-shrink:0}}
+@media (prefers-reduced-motion:reduce){#navPill{transition:none}}
+main > section[hidden]{display:none}
+#uiLang{display:grid;grid-template-columns:1fr 1fr;position:relative;width:112px;flex-shrink:0;margin:8px 0 0 12px;padding:3px;background:var(--soft);border-radius:999px}
+#uiLang span{position:absolute;top:3px;bottom:3px;left:3px;width:53px;border-radius:999px;background:var(--accent);transition:transform .3s ease}
+#uiLang:has([data-ui="ko"][aria-pressed="true"]) span{transform:translateX(100%)}
+#uiLang button{position:relative;background:none;padding:4px 0;text-align:center;border-radius:999px;font-size:.75rem}
+#uiLang button[aria-pressed="true"]{color:#fff;font-weight:700}
+html[lang="ko"] #grid:empty::after{content:"아직 항목이 없습니다"}
+@media (max-width:700px){#uiLang{margin:0 0 0 8px}}
+.tabs{--col:80px;grid-template-columns:repeat(4,var(--col));transition:grid-template-columns .3s ease}
+.slider{left:12px;width:calc(var(--col) - 16px);transition:transform .3s ease,width .3s ease}
+html[lang="ko"] .tabs{--col:104px}
+body{grid-template-columns:260px minmax(0,1fr)}
+aside{width:260px;min-width:0;overflow:hidden}
+body.nav-off{grid-template-columns:0px minmax(0,1fr)}
+body.nav-off aside{transform:translateX(-100%);visibility:hidden}
+#sideBtn{position:absolute;top:24px;left:266px;z-index:6;margin:0;background:transparent;box-shadow:none;color:var(--muted)}
+#sideBtn:hover{color:var(--text);background:var(--soft)}
+body.nav-off #sideBtn{left:8px}
+.content header{padding-left:54px}
+body.ready{transition:grid-template-columns .35s ease}
+body.ready aside{transition:transform .35s ease,visibility .35s,max-height .35s ease,padding .35s ease,opacity .25s}
+body.ready #sideBtn{transition:left .35s ease,color .2s,background .2s}
+@media (max-width:700px){
+  body,body.nav-off{display:block}
+  aside{width:auto;max-height:90px}
+  body.nav-off aside{transform:none;max-height:0;padding-block:0;opacity:0}
+  #sideBtn,body.nav-off #sideBtn{position:static;display:grid;margin:6px 0 0 10px}
+  .content header{padding-left:20px;padding-top:8px}
+  html[lang="ko"] .tabs{--col:82px}
+}
+@media (prefers-reduced-motion:reduce){body.ready,body.ready aside,body.ready #sideBtn,.tabs,.slider{transition:none}}
+.tabs button{padding-inline:0;white-space:nowrap}
+.langRow{display:flex;align-items:center;gap:8px;margin:8px 0 0 12px;flex-shrink:0}
+.langRow #uiLang{margin:0}
+.langRow #infoBtn{width:34px;height:34px;border-radius:50%;background:var(--soft);box-shadow:none;text-align:center;flex-shrink:0}
+@media (max-width:700px){.langRow{margin:0 0 0 8px}}
+#bgBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px}
+#bgBtn[hidden]{display:none}
+#bgBtn svg{color:var(--muted);opacity:.55;border-radius:3px}
+#bgBtn[aria-pressed="true"] svg{color:var(--accent);opacity:1}
+#about .box{max-height:92vh;overflow:auto}
+.about-note strong{color:var(--text)}
+.credit{border-top:1px solid var(--line);padding-top:12px;font-size:11px;line-height:1.6;color:var(--muted)}
+.credit a{color:var(--accent)}
+.about-note strong{display:block;margin-top:12px}
+#operator:not([hidden]){display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);gap:16px;align-items:start}
+.portrait{position:sticky;top:20px;margin:0;background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:center}
+.portrait img{width:100%;height:70vh;object-fit:contain}
+.portrait figcaption{font-weight:700;font-size:1.2rem;padding-top:8px}
+.portrait p{overflow-wrap:anywhere;padding:80px 0}
+#opInfo{display:flex;flex-direction:column;gap:14px}
+#opInfo h3{font-size:.95rem;margin:14px 0 4px;color:var(--accent)}
+#opInfo p{color:var(--text);font-size:.9rem;margin:0 0 4px}
+dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:8px 0 0}
+dt{color:var(--muted)}
+dd{margin:0}
+@media (max-width:900px){#operator:not([hidden]){grid-template-columns:1fr}.portrait{position:static}.portrait img{height:55vh}}
+#operator:not([hidden]){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.portrait img{height:calc(100vh - 150px);min-height:420px}
+.portrait img[hidden],.portrait p[hidden]{display:none}
+#opInfo{font-size:13px}
+#opInfo article{padding:14px 16px}
+#opInfo h2{font-size:.9rem}
+#opInfo h3{font-size:13px}
+#opInfo p{font-size:12.5px}
+#opInfo :is(th,td){padding:6px 4px}
+#opInfo th{font-size:11px}
+#opInfo dl{grid-template-columns:90px 1fr;gap:4px 10px}
+#elite{display:grid;grid-template-columns:1fr 1fr;position:relative;width:180px;margin:0 auto 8px;padding:3px;background:var(--soft);border-radius:999px}
+#elite span{position:absolute;top:3px;bottom:3px;left:3px;width:87px;border-radius:999px;background:var(--accent);transition:transform .3s ease}
+#elite:has([data-elite="2"][aria-pressed="true"]) span{transform:translateX(100%)}
+#elite button{position:relative;background:none;padding:5px 0;border-radius:999px;font-size:.8rem}
+#elite button[aria-pressed="true"]{color:#fff;font-weight:700}
+@media (max-width:900px){#operator:not([hidden]){grid-template-columns:minmax(0,1fr)}.portrait img{height:65vh;min-height:0}}
+#opInfo article > dl:first-child{margin-top:0}
+#opInfo dl{grid-template-columns:100px 1fr}
+#opInfo dl.profile{margin:0}
+.profile a,#opInfo #epLink{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#opInfo #epLink{background:none;padding:0;font-size:inherit;border-radius:2px}
+#ep .box{position:relative;width:min(420px,90vw);min-height:220px;padding:44px 24px 24px;text-align:center}
+#ep h2{font-size:1.1rem;margin:0}
+#epClose{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;background:none;font-size:1.3rem;line-height:1}
+#opInfo dl.basic{grid-template-columns:130px 1fr;gap:8px 10px}
+.portrait{position:static}
+#opLong{font-size:13px;padding:18px 18px;min-width:0}
+#opLong h2{font-size:1.05rem;margin:28px 0 8px;padding-top:20px;border-top:1px solid var(--line)}
+#opLong h2:first-child{margin-top:0;padding-top:0;border:none}
+#opLong h3{font-size:13px;color:var(--accent);margin:18px 0 4px}
+#opLong p{color:var(--text);font-size:13px;margin:0 0 8px}
+#opLong .scroll{overflow-x:auto;margin-bottom:10px}
+#opLong :is(th,td){padding:6px 8px;width:auto;font-weight:400}
+#opLong th{color:var(--muted);font-size:11px;font-weight:700}
+#opLong td:first-child{font-weight:700}
+#opLong tr+tr:nth-child(odd){background:var(--soft)}
+.opLeft{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:900px){.opLeft{display:contents}#opInfo{order:1}#opLong{order:2}}
+#opLong details{background:var(--soft);border-radius:10px;margin-top:8px;padding:0 12px}
+#opLong summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;cursor:pointer;list-style:none;font-weight:700;color:var(--accent)}
+#opLong summary::-webkit-details-marker{display:none}
+#opLong summary::after{content:"+";font-size:1.2rem;line-height:1;color:var(--muted)}
+#opLong details[open] summary::after{content:"−"}
+#opLong details .scroll{background:var(--panel);border-radius:8px}
+#opImg{cursor:zoom-in}
+.stage,.stage.zoom{display:flex;height:72vh;overflow:auto}
+.stage #full,.stage.zoom #full{margin:auto;flex-shrink:0;min-width:0;min-height:0}
+#faces{max-height:72vh}
+.zoomRow{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted)}
+#zoom{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer}
+#zoomText{width:44px;text-align:right;font-size:.8rem}
+@media (max-width:600px){.stage,.stage.zoom{height:58vh}}
+.stage,.stage.zoom{overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.stage:active{cursor:grabbing}
+.stage #full,.stage.zoom #full{width:100%;height:100%;cursor:inherit}
+#ep hr{border:none;height:1px;background:var(--line);margin:14px 0}
+#epImg{display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:10px}
+#ep .box{width:min(820px,94vw);max-width:94vw;max-height:92vh;overflow:auto}
+.epBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;text-align:left}
+#epImg{width:100%;max-height:none}
+.epBody p{overflow-wrap:anywhere}
+#epInfo{font-size:13px}
+.epFacts{grid-template-columns:120px 1fr;gap:9px 10px;margin:0}
+#epInfo h3{font-size:.9rem;color:var(--accent);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:640px){.epBody{grid-template-columns:minmax(0,1fr)}}
+.epLeft{display:flex;flex-direction:column;gap:12px;min-width:0}
+.epCard{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:13px}
+.epCard h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:.9rem}
+.epCard p{margin:0}
+#lyrics p{color:var(--muted);line-height:1.7;margin:0 0 12px}
+#lyrics .btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:999px;font-weight:700}
+#epVideo{display:block;width:100%;aspect-ratio:16/9;border:none;border-radius:8px}
+#ytLink{display:inline-block;margin-top:8px;color:var(--accent)}
+#ytThumb{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#111}
+#ytThumb > *{grid-area:1/1}
+#ytThumb img{width:100%;height:100%;object-fit:cover}
+#ytThumb span{display:grid;place-items:center;width:54px;height:38px;border-radius:10px;background:#000b;color:#fff;z-index:1}
+#opInfo .stars{color:#e8b21a;letter-spacing:2px;font-size:1rem}
+#opInfo .stars + h2{font-size:1.15rem;margin:4px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chip{display:inline-block;margin:0 6px 2px 0;padding:1px 9px;border-radius:6px;background:var(--accent);color:#fff}
+.portrait .intro{font-size:13px;line-height:1.6;margin:6px 0 0}
+.portrait .intro p{padding:0;margin:4px 0}
+.portrait .intro em{color:var(--muted)}
+:is(#file,#dialogue):not([hidden]){display:flex;flex-direction:column;gap:10px;max-width:760px}
+:is(#file,#dialogue) details{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:0 18px}
+:is(#file,#dialogue) summary{display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font-weight:700}
+:is(#file,#dialogue) summary::-webkit-details-marker{display:none}
+:is(#file,#dialogue) summary small{color:var(--muted);font-weight:400}
+:is(#file,#dialogue) summary::after{content:"+";margin-left:auto;font-size:1.3rem;line-height:1;color:var(--muted)}
+:is(#file,#dialogue) details[open] summary::after{content:"−"}
+:is(#file,#dialogue) details > .text{padding:12px 0;border-top:1px solid var(--line);line-height:1.9;font-size:.9rem}
+:is(#file,#dialogue) details > button{display:block;margin:0 0 14px auto}
+:is(#file,#dialogue) details > p{margin:0 0 14px}
+:is(#file,#dialogue) > a{color:var(--accent);margin-top:6px}
+:is(#file,#dialogue) details > .unlock{color:var(--muted);font-size:.8rem;margin:0 0 10px}
+:is(#file,#dialogue) details > .btn{display:inline-block;margin:0 0 14px}
+#origBtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px;background:var(--panel);box-shadow:var(--shadow);color:var(--muted)}
+#origBtn[aria-pressed="true"]{color:var(--accent)}
+body:not([data-view="file"],[data-view="dialogue"]) #origBtn{display:none}
+:is(#file,#dialogue) details > button[hidden]{display:none}
+:is(#file,#dialogue) .head{display:flex;flex-direction:column;gap:2px;min-width:0}
+:is(#file,#dialogue) summary .unlock{font-size:.78rem;font-weight:400;color:var(--muted)}
+
+:is(#merch,#chibi) article{max-width:420px;margin:40px auto;padding:32px;text-align:center}
+:is(#merch,#chibi) h2{margin:0 0 8px;font-size:1.2rem}
+:is(#merch,#chibi) p{margin:0 0 20px}
+:is(#merch,#chibi) .btn{display:block;background:var(--accent);color:#fff;border-radius:999px;font-weight:700}
+#chibi ol{text-align:left;padding-left:20px;margin:0 0 20px;line-height:1.7;color:var(--muted);font-size:.9rem}
+nav a{color:var(--text);text-decoration:none;font-size:.85rem;padding:9px 12px;border-radius:8px}
+nav a:hover{background:var(--soft)}
+nav a span{color:var(--muted)}
+#navPill{background:linear-gradient(90deg,var(--accent) 35%,color-mix(in srgb,var(--accent) 25%,transparent))}
+</style>
+</head>
+<body data-view="assets">
+<aside>
+  <h1 id="title"></h1>
+  <hr class="under">
+  <nav aria-label="Main">
+    <span id="navPill"></span>
+    <small>Archive</small>
+    <button data-view="assets" aria-current="page">Assets</button>
+    <button data-view="chibi">Chibi</button>
+    <hr>
+    <small>Database</small>
+    <button data-view="operator">Operator</button>
+    <button data-view="file">File</button>
+    <button data-view="dialogue">Dialogue</button>
+    <a href="https://poploongwiki.pages.dev/#/roles/prts%3A%E5%B9%B2%E5%91%98%3A439" target="_blank" rel="noopener">Merch <span aria-hidden="true">↗</span></a>
+    <div class="langRow">
+    <button id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button>
+    <div id="uiLang" role="group" aria-label="Language">
+      <span></span>
+      <button data-ui="en" aria-pressed="true">EN</button>
+      <button data-ui="ko" aria-pressed="false">KR</button>
+    </div>
+    </div>
+  </nav>
+</aside>
+    <button id="sideBtn" aria-label="Hide or show the sidebar" title="Hide or show the sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+<div class="content">
+<header>
+  
+  
+  <div class="bar">
+    <div class="tabs">
+      <span class="slider"></span>
+      <button data-filter="all" aria-pressed="true">All</button>
+    
+      <button data-filter="sprite" aria-pressed="false">Sprites</button>
+      <button data-filter="cg" aria-pressed="false">CGs</button>
+      <button data-filter="other" aria-pressed="false">Other</button>
+    </div>
+    <span id="count"></span>
+    <span class="spacer"></span>
+    <button id="checkerBtn" aria-label="Checkered background" title="Checkered background" aria-pressed="false"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M0 0h6v6H0zM12 0h6v6h-6zM6 6h6v6H6zM0 12h6v6H0zM12 12h6v6h-6z"/></svg></button>
+    <button id="origBtn" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M8.5 3v2M11 5c-1 4-4 7-8 9M5 8c1 3 4 5 7 6M13 21l4-10 4 10M14.5 18h5"/></svg></button>
+    <button id="themeBtn">
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.500 19 5"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section id="assets"><div class="grid" id="grid"></div></section>
+  <section id="chibi" hidden>
+    <article>
+      <h2>Tocka chibi</h2>
+      <p>His animated chibi can be viewed on PRTS, a Chinese Arknights wiki.</p>
+      <ol>
+        <li>Open the page and scroll to 干员模型 (operator model).</li>
+        <li>Pick an animation from the 动作 list on the right.</li>
+        <li>Drag to move, Ctrl + mouse wheel to zoom, double-click to reset.</li>
+        <li>Save it with the PNG, WebM or GIF buttons next to 导出 (export).</li>
+      </ol>
+      <a class="btn" href="https://prts.wiki/w/%E5%86%BB%E6%B2%B3#%E5%B9%B2%E5%91%98%E6%A8%A1%E5%9E%8B" target="_blank" rel="noopener">Open chibi viewer ↗</a>
+    </article>
+  </section>
+  <section id="operator" hidden>
+    <div class="opLeft"><figure class="portrait"><div id="elite" role="group" aria-label="Elite art"><span></span><button data-elite="1" aria-pressed="true">Elite 1</button><button data-elite="2" aria-pressed="false">Elite 2</button></div><img id="opImg" alt="Tocka"><p id="opMissing" hidden></p><figcaption>Tocka/<span lang="zh">冻河</span></figcaption><div class="intro"><p>Support Operator Tocka, using his skills to make ends meet.</p><p><em>From that moment on, he had both nothing and everything.</em></p></div></figure>
+    <article id="opLong"></article></div>
+    <div id="opInfo"></div>
+  </section>
+  <section id="file" hidden></section>
+  <section id="dialogue" hidden></section>
+</main>
+</div>
+
+<dialog id="about" aria-label="About">
+  <div class="box">
+    <p>Curated by @fedyushenka</p>
+    <div class="about-note">Thank you for visiting! I originally built this archive for myself so I wouldn't have to dig through folders anymore, and decided to share it hoping fellow Tocka/Fyodor fans find it useful too. I try to update it whenever I can. <strong>This is a strictly non-profit fan site created solely to gather everything of him in one place.</strong></div>
+    <a class="btn" href="https://x.com/fedyushenka" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 3h5l13 18h-5zM19 3h2L5 21H3z"/></svg>Twitter/X</a>
+    <small class="updated">Last updated: December 2026</small>
+    <div class="credit">Operator info, files, and dialogue were taken from <a href="https://arknights.wiki.gg/wiki/Toska" target="_blank" rel="noopener">Arknights Wiki</a> (CC BY-SA). Tocka and all official assets belong to Hypergryph / Yostar.</div>
+    <button id="aboutClose" aria-label="Close">×</button>
+  </div>
+</dialog>
+
+<dialog id="ep" aria-label="EP">
+  <div class="box">
+    <button id="epClose" aria-label="Close">×</button>
+    <h2 lang="ru">Тысячу лет спустя</h2>
+    <hr>
+    <div class="epBody">
+    <div class="epLeft">
+    <img id="epImg" src="cgs/Tysyachu_Let_Spustya.png" alt="Тысячу лет спустя" onerror="this.outerHTML='<p>Add image at ' + this.getAttribute('src') + '</p>'">
+    <section class="epCard"><h3 id="introTitle">Introduction</h3><p lang="zh"><em>还有谁会记得昨日，记得今夜，记得……你？</em></p></section>
+    <section class="epCard"><h3 id="lyricsTitle">Lyrics</h3><div id="lyrics" lang="ru"></div></section>
+    <section class="epCard"><h3>Video</h3>
+      <iframe id="epVideo" data-src="https://www.youtube-nocookie.com/embed/btd8iJhhtRc" title="Тысячу лет спустя" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <a id="ytLink" href="https://youtu.be/btd8iJhhtRc" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+    </section>
+    </div>
+    <div id="epInfo"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="viewer">
+  <button class="arrow" id="prev" aria-label="Previous">‹</button>
+  <div class="box">
+  <div class="view">
+    <div class="frame">
+    <div class="stage"><img id="full" alt=""><p id="missing" hidden></p></div>
+    </div>
+    <div id="faces"></div>
+  </div>
+  <div class="zoomRow">
+    <span aria-hidden="true">−</span>
+    <input id="zoom" type="range" min="50" max="400" value="100" aria-label="Zoom">
+    <span aria-hidden="true">+</span>
+    <output id="zoomText">100%</output>
+  </div>
+  <div class="actions">
+    <div class="label"><small id="fileid"></small><strong id="caption"></strong></div><span class="spacer"></span>
+    <button id="bgBtn" aria-label="Transparent background" title="Transparent background" aria-pressed="false"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M0 0h6v6H0zM12 0h6v6h-6zM6 6h6v6H6zM0 12h6v6H0zM12 12h6v6h-6z"/></svg></button>
+    <button id="download">Download</button>
+    <button id="close">Close</button>
+    <small id="note" role="status"></small>
+  </div>
+  </div>
+  <button class="arrow" id="next" aria-label="Next">›</button>
+</dialog>
+
+<script>
+// ===== PASTE DATABASE TEXT HERE =====
+// Paste between the backticks. Line breaks are kept.
+// ===== FILE TEXT: paste between the backticks =====
+// en = your English translation, ko = your Korean one, cn = original Chinese
+const FILES = [
+  { name: "Profile", zh: "客观履历",
+    en: ``,
+    ko: ``,
+    cn: `冻河，本名费奥多尔·弗拉基米罗维奇·■■■■，其余客观履历缺失。` },
+  { name: "Clinical Analysis", zh: "临床诊断分析",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 1", zh: "档案资料一",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 2", zh: "档案资料二",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 3", zh: "档案资料三",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Archive File 4", zh: "档案资料四",
+    en: ``,
+    ko: ``,
+    cn: `` },
+  { name: "Promotion Record", zh: "晋升记录",
+    en: ``,
+    ko: ``,
+    cn: `` },
+];
+// ===== VOICE LINES: paste between the backticks =====
+const VOICE = [
+  { name: "Appointed as Assistant", zh: "任命助理", en: ``, ko: ``, cn: `` },
+  { name: "Talk 1", zh: "交谈1", en: ``, ko: ``, cn: `` },
+  { name: "Talk 2", zh: "交谈2", en: ``, ko: ``, cn: `` },
+  { name: "Talk 3", zh: "交谈3", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Promotion 1", zh: "晋升后交谈1", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Promotion 2", zh: "晋升后交谈2", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Trust Increase 1", zh: "信赖提升后交谈1", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Trust Increase 2", zh: "信赖提升后交谈2", en: ``, ko: ``, cn: `` },
+  { name: "Talk after Trust Increase 3", zh: "信赖提升后交谈3", en: ``, ko: ``, cn: `` },
+  { name: "Idle", zh: "闲置", en: ``, ko: ``, cn: `` },
+  { name: "Onboard", zh: "干员报到", en: ``, ko: ``, cn: `` },
+  { name: "Watching Battle Record", zh: "观看作战记录", en: ``, ko: ``, cn: `` },
+  { name: "Promotion 1", zh: "精英化晋升1", en: ``, ko: ``, cn: `` },
+  { name: "Promotion 2", zh: "精英化晋升2", en: ``, ko: ``, cn: `` },
+  { name: "Added to Squad", zh: "编入队伍", en: ``, ko: ``, cn: `` },
+  { name: "Appointed as Squad Leader", zh: "任命队长", en: ``, ko: ``, cn: `` },
+  { name: "Depart", zh: "行动出发", en: ``, ko: ``, cn: `` },
+  { name: "Begin Operation", zh: "行动开始", en: ``, ko: ``, cn: `` },
+  { name: "Selecting Operator 1", zh: "选中干员1", en: ``, ko: ``, cn: `` },
+  { name: "Selecting Operator 2", zh: "选中干员2", en: ``, ko: ``, cn: `` },
+  { name: "Deployment 1", zh: "部署1", en: ``, ko: ``, cn: `` },
+  { name: "Deployment 2", zh: "部署2", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 1", zh: "作战中1", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 2", zh: "作战中2", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 3", zh: "作战中3", en: ``, ko: ``, cn: `` },
+  { name: "In Battle 4", zh: "作战中4", en: ``, ko: ``, cn: `` },
+  { name: "4-star Result", zh: "完成高难行动", en: ``, ko: ``, cn: `` },
+  { name: "3-star Result", zh: "3星结束行动", en: ``, ko: ``, cn: `` },
+  { name: "Sub 3-star Result", zh: "非3星结束行动", en: ``, ko: ``, cn: `` },
+  { name: "Operation Failure", zh: "行动失败", en: ``, ko: ``, cn: `` },
+  { name: "Assigned to Facility", zh: "进驻设施", en: ``, ko: ``, cn: `` },
+  { name: "Tap", zh: "戳一下", en: ``, ko: ``, cn: `` },
+  { name: "Trust Tap", zh: "信赖触摸", en: ``, ko: ``, cn: `` },
+  { name: "Title", zh: "标题", en: ``, ko: ``, cn: `` },
+  { name: "New Year's Blessing", zh: "新年祝福", en: ``, ko: ``, cn: `` },
+  { name: "Greeting", zh: "问候", en: ``, ko: ``, cn: `` },
+  { name: "Birthday", zh: "生日", en: ``, ko: ``, cn: `` },
+  { name: "Anniversary Celebration", zh: "周年庆典", en: ``, ko: ``, cn: `` },
+];
+const VOICE_KO = { "Appointed as Assistant": "어시스턴트 임명", "Talk 1": "대화 1", "Talk 2": "대화 2", "Talk 3": "대화 3", "Talk after Promotion 1": "정예화 후 대화 1", "Talk after Promotion 2": "정예화 후 대화 2", "Talk after Trust Increase 1": "신뢰도 상승 후 대화 1", "Talk after Trust Increase 2": "신뢰도 상승 후 대화 2", "Talk after Trust Increase 3": "신뢰도 상승 후 대화 3", "Idle": "방치", "Onboard": "오퍼레이터 입사", "Watching Battle Record": "작전 기록 감상", "Promotion 1": "1차 정예화", "Promotion 2": "2차 정예화", "Added to Squad": "편성", "Appointed as Squad Leader": "팀장 임명", "Depart": "작전 출발", "Begin Operation": "작전 개시", "Selecting Operator 1": "오퍼레이터 선택 1", "Selecting Operator 2": "오퍼레이터 선택 2", "Deployment 1": "배치 1", "Deployment 2": "배치 2", "In Battle 1": "작전 중 1", "In Battle 2": "작전 중 2", "In Battle 3": "작전 중 3", "In Battle 4": "작전 중 4", "4-star Result": "고난이도 작전 완료", "3-star Result": "3성 작전 종료", "Sub 3-star Result": "3성 미만 작전 종료", "Operation Failure": "작전 실패", "Assigned to Facility": "시설 배치", "Tap": "터치", "Trust Tap": "신뢰도 터치", "Title": "타이틀", "New Year's Blessing": "새해 인사", "Greeting": "인사", "Birthday": "생일", "Anniversary Celebration": "기념일" };
+
+// ===== EDIT YOUR ARCHIVE HERE =====
+const CHARACTER = "Tocka";
+// outfit(name, file ID, number after $, last expression number)
+function outfit(name, id, variant, last) {
+  const path = n => `sprites/${id}#${n}$${variant}.png`;
+  const faces = {};
+  for (let n = 2; n <= last; n++) faces["#" + n] = path(n);
+  return { type: "sprite", name, src: path(1), faces };
+}
+const ASSETS = [
+  outfit("Playable",                  "avg_4244_tocka_1", 2, 19),
+  outfit("Playable (without weapon)", "avg_4244_tocka_1", 1, 19),
+  outfit("Incognito",                 "avg_npc_2155_1",   1, 13),
+  outfit("Emperor",                   "avg_npc_2155_1",   2, 13),
+  outfit("Emperor (without scepter)", "avg_npc_2155_1",   3, 13),
+  { type: "cg", src: "cgs/image (1).png" },
+  { type: "cg", src: "cgs/image (2).png" },
+  { type: "cg", src: "cgs/image (4).png" },
+  { type: "cg", src: "cgs/image (5).png" },
+  { type: "cg", src: "cgs/image (6).png" },
+  { type: "cg", src: "cgs/image (7).png" },
+  { type: "cg", src: "cgs/image (8).png" },
+  { type: "cg", src: "cgs/image (9).png" },
+  { type: "cg", src: "cgs/image (12).png" },
+  { type: "cg", src: "cgs/image (13).png" },
+  { type: "cg", src: "cgs/image (14).png" },
+  { type: "cg", src: "cgs/image (15).png" },
+  { type: "cg", src: "cgs/IMG_0683.PNG" },
+  { type: "cg", src: "cgs/IMG_0684.PNG" },
+  { type: "other", src: "other/other_ (1).gif" },
+  { type: "other", src: "other/other_ (1).jpg" },
+  { type: "other", src: "other/other_ (2).jpg" },
+  { type: "other", src: "other/other_ (3).jpg" },
+  { type: "other", src: "other/other_ (4).jpg" },
+  { type: "other", src: "other/other_ (5).jpg" },
+  { type: "other", src: "other/other_ (6).jpg" },
+  { type: "other", src: "other/other_ (7).jpg" },
+  { type: "other", src: "other/other_ (8).jpg" },
+  { type: "other", src: "other/other_ (9).jpg" },
+  { type: "other", src: "other/other_ (10).jpg" },
+  { type: "other", src: "other/other_ (11).jpg" },
+  { type: "other", src: "other/other_ (1).png" },
+  { type: "other", src: "other/other_ (2).png" },
+  { type: "other", src: "other/other_ (3).png" },
+];
+// ==================================
+
+const $ = id => document.getElementById(id);
+$("title").textContent = CHARACTER + " Archive";
+
+let list = [], index = 0;
+
+// Shows any "(…)" part of a name more faintly.
+function label(el, text = "") {
+  const [main, ...rest] = text.split(" (");
+  el.textContent = main;
+  if (!rest.length) return;
+  const note = document.createElement("span");
+  note.className = "note";
+  note.textContent = " (" + rest.join(" (");
+  el.append(note);
+}
+
+function render(filter) {
+  list = ASSETS.filter(a => filter === "all" || a.type === filter);
+  $("count").textContent = list.length + (list.length === 1 ? " asset" : " assets");
+  $("grid").replaceChildren(...list.map(a => {
+    const card = document.createElement("button");
+    card.className = "card";
+    const thumb = document.createElement("span");
+    thumb.className = "thumb " + a.type;
+    const img = new Image();
+    img.alt = a.name || "";
+    card.setAttribute("aria-label", a.name || fileName(a.src));
+    img.onerror = () => { thumb.textContent = "Add image at " + a.src; };
+    img.src = url(a.src);
+    thumb.append(img);
+    const name = document.createElement("span");
+    name.className = "name";
+    label(name, a.name);
+    card.append(thumb);
+    if (a.name) card.append(name);
+    card.onclick = () => open(a);
+    return card;
+  }));
+}
+
+// Type filenames exactly as they are; this makes # and other symbols safe in links.
+const url = path => path.split("/").map(encodeURIComponent).join("/");
+const fileName = path => path.split("/").pop();
+
+function show(src, alt) {
+  $("note").textContent = "";
+  $("missing").hidden = true;
+  $("full").hidden = false;
+  $("full").alt = alt;
+  $("full").dataset.path = src;
+  $("full").src = url(src);
+  $("fileid").textContent = fileName(src);
+}
+$("full").onerror = () => {
+  $("full").hidden = true;
+  $("missing").hidden = false;
+  $("missing").textContent = "Add image at " + $("full").dataset.path;
+};
+
+function open(a) {
+  index = list.indexOf(a);
+  resetView();
+  $("prev").hidden = index === 0;
+  $("next").hidden = index === list.length - 1;
+  $("full").parentElement.classList.remove("zoom");
+  label($("caption"), a.name || "");
+  $("fileid").hidden = a.type !== "sprite";
+  $("bgBtn").hidden = a.type === "cg";
+  $("viewer").classList.toggle("cg", a.type === "cg");
+  const faces = a.type === "sprite" ? [["Default (#1)", a.src], ...Object.entries(a.faces || {})] : [];
+  const names = faces.map(f => f[0]);
+  $("faces").hidden = names.length < 2;
+  $("faces").replaceChildren(...names.map((face, i) => {
+    const b = document.createElement("button");
+    b.textContent = face;
+    b.setAttribute("aria-pressed", i === 0);
+    b.onclick = () => {
+      [...$("faces").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      show(faces[i][1], a.name + ", " + face);
+    };
+    if (i) {
+      // Stays hidden unless its file really loads.
+      b.hidden = true;
+      const test = new Image();
+      test.onload = () => { b.hidden = false; };
+      test.onerror = () => b.remove();
+      test.src = url(faces[i][1]);
+    }
+    return b;
+  }));
+  show(a.src, a.name || "");
+  if (!$("viewer").open) $("viewer").showModal();
+}
+
+// Zoom with the slider or mouse wheel, and drag the picture to move it.
+let panX = 0, panY = 0, zoom = 100, grab = null;
+function place() {
+  const stage = $("full").parentElement;
+  // keep part of the picture inside the box so it can't get lost
+  const maxX = stage.clientWidth * zoom / 200, maxY = stage.clientHeight * zoom / 200;
+  panX = Math.max(-maxX, Math.min(maxX, panX));
+  panY = Math.max(-maxY, Math.min(maxY, panY));
+  $("full").style.transform = `translate(${panX}px, ${panY}px) scale(${zoom / 100})`;
+}
+function setZoom(percent) {
+  percent = Math.max(50, Math.min(400, Math.round(percent)));
+  panX *= percent / zoom;
+  panY *= percent / zoom;
+  zoom = percent;
+  $("zoom").value = percent;
+  $("zoomText").textContent = percent + "%";
+  place();
+}
+function resetView() { panX = panY = 0; setZoom(100); }
+$("zoom").oninput = () => setZoom(Number($("zoom").value));
+const stageBox = $("full").parentElement;
+$("full").draggable = false;
+stageBox.onpointerdown = e => {
+  if (e.button) return;
+  grab = { x: e.clientX - panX, y: e.clientY - panY };
+  stageBox.setPointerCapture(e.pointerId);
+};
+stageBox.onpointermove = e => {
+  if (!grab) return;
+  panX = e.clientX - grab.x;
+  panY = e.clientY - grab.y;
+  place();
+};
+stageBox.onpointerup = stageBox.onpointercancel = () => { grab = null; };
+stageBox.onwheel = e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); };
+stageBox.ondblclick = resetView;
+$("viewer").onclose = () => $("full").parentElement.classList.remove("zoom");
+$("bgBtn").onclick = () => {
+  $("checkerBtn").click();
+  $("bgBtn").setAttribute("aria-pressed", document.body.classList.contains("checker"));
+};
+$("checkerBtn").addEventListener("click", () =>
+  $("bgBtn").setAttribute("aria-pressed", document.body.classList.contains("checker")));
+function step(by) {
+  const a = list[index + by];
+  if (a) open(a);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("viewer").onkeydown = e => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+};
+function save(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+$("download").onclick = async () => {
+  const img = $("full"), path = img.dataset.path;
+  try {
+    let blob;
+    try {
+      const res = await fetch(url(path));
+      if (!res.ok) throw new Error(res.status);
+      blob = await res.blob();
+    } catch {
+      if (!/\.png$/i.test(path)) throw new Error("PNG only");
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      blob = await new Promise((done, fail) =>
+        canvas.toBlob(b => b ? done(b) : fail(), "image/png"));
+    }
+    save(blob, fileName(path));
+  } catch {
+    $("note").textContent = "Your browser blocks downloads from a local file. Right-click the image and choose Save image as.";
+  }
+};
+$("infoBtn").onclick = () => $("about").showModal();
+$("aboutClose").onclick = () => $("about").close();
+$("about").onclick = e => { if (e.target === $("about")) $("about").close(); };
+$("close").onclick = () => $("viewer").close();
+$("viewer").onclick = e => { if (e.target === $("viewer")) $("viewer").close(); };
+
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const tabs = b.parentElement;
+  const i = [...tabs.querySelectorAll("button")].indexOf(b);
+  tabs.querySelector(".slider").style.transform = `translateX(calc(var(--col) * ${i}))`;
+  document.querySelectorAll(".tabs").forEach(t => t.classList.toggle("off", t !== tabs));
+  render(b.dataset.filter);
+});
+
+$("checkerBtn").onclick = e =>
+  e.currentTarget.setAttribute("aria-pressed", document.body.classList.toggle("checker"));
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
+  try { localStorage.setItem("theme", t); } catch {}
+}
+let saved;
+try { saved = localStorage.getItem("theme"); } catch {}
+setTheme(saved || "light");
+$("themeBtn").onclick = () => {
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  $("themeBtn").classList.remove("spin");
+  void $("themeBtn").offsetWidth; // restarts the animation
+  $("themeBtn").classList.add("spin");
+};
+
+render("all");
+
+function fill(id, data) {
+  $(id).append(...Object.entries(data).map(([title, text]) => {
+    const card = document.createElement("article");
+    const h = document.createElement("h2");
+    h.textContent = title;
+    const p = document.createElement("div");
+    p.className = text ? "text" : "text empty";
+    p.textContent = text || "Paste text here";
+    card.append(h, p);
+    return card;
+  }));
+}
+
+
+// ===== KOREAN PAGE TEXT (edit the wording here) =====
+const KO = {
+  "Tocka Archive": "토스카 아카이브", "Archive": "아카이브", "Assets": "에셋", "Database": "데이터베이스",
+  "Operator": "오퍼레이터", "File": "파일", "Dialogue": "대사",
+  "All": "전체", "Sprites": "스프라이트", "CGs": "CG", "Other": "기타",
+  "Playable": "플레이어블", "(without weapon)": "(무기 없음)", "Incognito": "변장", "Emperor": "황제", "(without scepter)": "(홀 없음)",
+  "Stats": "능력치", "Class / Archetype": "클래스 / 세부 직군", "Trait": "특성", "Talents": "재능", "Skills": "스킬",
+  "Recruitment text": "채용 문구", "Token text": "토큰 설명",
+  "Basic Info": "기본 정보", "Physical Exam": "신체검사", "Clinical Analysis": "임상 분석", "Promotion Record": "승진 기록",
+  "Archive File 1": "파일 자료 1", "Archive File 2": "파일 자료 2", "Archive File 3": "파일 자료 3", "Archive File 4": "파일 자료 4",
+  "Paste text here": "여기에 텍스트를 붙여넣으세요",
+  "Line": "항목", "Transcript": "내용", "Appointed as Assistant": "어시스턴트 임명",
+  "Talk 1": "대화 1", "Talk 2": "대화 2", "Talk 3": "대화 3",
+  "English": "영어", "Korean": "한국어", "Japanese": "일본어", "Russian": "러시아어", "Chinese": "중국어",
+  "Default (#1)": "기본 (#1)", "Download": "다운로드", "Close": "닫기", "Transparent background": "투명 배경",
+  "Curated by @fedyushenka": "큐레이션: @fedyushenka",
+  "Thank you for visiting! I originally built this archive for myself so I wouldn't have to dig through folders anymore, and decided to share it hoping fellow Tocka/Fyodor fans find it useful too. I try to update it whenever I can.": "방문해 주셔서 감사합니다! 원래는 폴더를 뒤지지 않으려고 저 혼자 쓰려고 만든 아카이브인데, 다른 토스카/표도르 팬분들께도 도움이 되길 바라며 공개하게 되었습니다. 시간이 날 때마다 업데이트하겠습니다.",
+  "This is a strictly non-profit fan site created solely to gather everything of him in one place.": "이곳은 그에 관한 모든 것을 한곳에 모으기 위해 만든 완전한 비영리 팬 사이트입니다.",
+  "Operator info, files, and dialogue were taken from": "오퍼레이터 정보, 파일, 대사 출처:",
+  "(CC BY-SA). Tocka and all official assets belong to Hypergryph / Yostar.": "(CC BY-SA). 토스카 및 모든 공식 에셋의 권리는 Hypergryph / Yostar에 있습니다.",
+  "Arknights Wiki": "Arknights Wiki",
+  "Last updated: December 2026": "마지막 업데이트: 2026년 12월",
+  "Your browser blocks downloads from a local file. Right-click the image and choose Save image as.": "브라우저가 로컬 파일 다운로드를 차단합니다. 이미지를 마우스 오른쪽 버튼으로 클릭한 뒤 ‘이미지를 다른 이름으로 저장’을 선택하세요."
+};
+
+let uiLang = "en";
+const originals = new WeakMap();
+function korean(text) {
+  const key = text.trim();
+  if (KO[key]) return text.replace(key, KO[key]);
+  return text.replace(/^(\d+) assets?$/, "에셋 $1개").replace(/^Add image at (.*)$/, "이미지를 추가하세요: $1");
+}
+function translatePage() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) {
+    if (node.parentElement.closest("script")) continue;
+    let saved = originals.get(node);
+    // text the page has rewritten since last time counts as new English text
+    if (!saved || node.data !== saved.shown) saved = { en: node.data };
+    saved.shown = uiLang === "ko" ? korean(saved.en) : saved.en;
+    originals.set(node, saved);
+    if (node.data !== saved.shown) node.data = saved.shown;
+  }
+}
+new MutationObserver(translatePage).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+function setLanguage(lang) {
+  uiLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-ui]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ui === lang));
+  translatePage();
+  renderFiles();
+  requestAnimationFrame(() => dispatchEvent(new Event("resize")));
+  try { localStorage.setItem("lang", lang); } catch {}
+}
+document.querySelectorAll("[data-ui]").forEach(b => b.onclick = () => setLanguage(b.dataset.ui));
+
+const navButtons = document.querySelectorAll("nav [data-view]");
+navButtons.forEach(b => b.onclick = () => {
+  const view = b.dataset.view;
+  navButtons.forEach(x => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+  ["assets", "chibi", "operator", "file", "dialogue"].forEach(id => $(id).hidden = id !== view);
+  document.body.dataset.view = view;
+  scrollTo(0, 0);
+  movePill();
+});
+
+// The green highlight sits behind whichever tab is current.
+function movePill() {
+  const b = document.querySelector("nav [aria-current]");
+  Object.assign($("navPill").style, {
+    width: b.offsetWidth + "px",
+    height: b.offsetHeight + "px",
+    transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)`
+  });
+}
+onresize = movePill;
+movePill();
+document.fonts?.ready.then(movePill);
+
+function setSidebar(open) {
+  document.body.classList.toggle("nav-off", !open);
+  $("sideBtn").setAttribute("aria-expanded", open);
+  if (open) movePill();
+  try { localStorage.setItem("sidebar", open ? "open" : "closed"); } catch {}
+}
+let side;
+try { side = localStorage.getItem("sidebar"); } catch {}
+setSidebar(side !== "closed");
+$("sideBtn").onclick = () => setSidebar(document.body.classList.contains("nav-off"));
+// ===== OPERATOR INFO: each pair is ["English", "Korean"] =====
+// Summarized from https://arknights.wiki.gg/wiki/Toska (skill and talent names there are unofficial).
+function el(tag, pair) {
+  const e = document.createElement(tag);
+  if (Array.isArray(pair)) { KO[pair[0]] = pair[1]; e.textContent = pair[0]; }
+  else if (pair) e.textContent = pair;
+  return e;
+}
+function panel(title, ...body) {
+  const a = el("article");
+  a.append(...(title ? [el("h2", title)] : []), ...body);
+  $("opInfo").append(a);
+}
+function facts(rows) {
+  const dl = el("dl");
+  rows.forEach(([k, v]) => dl.append(el("dt", k), el("dd", v)));
+  return dl;
+}
+const wiki = el("a", ["A feeling akin to great sadness in Russian", "러시아어로 깊은 슬픔에 가까운 감정"]);
+wiki.href = "https://en.wiktionary.org/wiki/%D1%82%D0%BE%D1%81%D0%BA%D0%B0";
+wiki.target = "_blank";
+wiki.rel = "noopener";
+const epLink = el("button", "Тысячу лет спустя");
+epLink.id = "epLink";
+epLink.lang = "ru";
+epLink.onclick = () => $("ep").showModal();
+$("epClose").onclick = () => $("ep").close();
+$("ep").onclick = e => { if (e.target === $("ep")) $("ep").close(); };
+const profile = facts([
+  [["Etymology", "어원"], ""],
+  ["EP", ""],
+  [["Internal name", "내부 이름"], "char_4244_tocka"],
+  [["File no.", "파일 번호"], "US50"],
+  [["Illustrator", "일러스트레이터"], "AerialB"],
+]);
+profile.className = "profile";
+const values = profile.querySelectorAll("dd");
+values[0].append(wiki);
+values[1].append(epLink);
+
+panel(null, profile);
+
+const card = facts([
+  [["Class", "클래스"], ["Supporter", "서포터"]],
+  [["Branch", "세부 직군"], ["Supportive Ranger", "지원 사수 (Supportive Ranger)"]],
+  [["Faction", "소속"], ["Ursus", "우르수스"]],
+  [["Position", "배치 위치"], ""],
+  [["Tags", "태그"], ""],
+  [["Trait", "특성"], ["Can use Trigger Effects to help in combat", "트리거 효과를 사용해 전투를 지원할 수 있음"]],
+  [["How to obtain", "획득 방법"], ["[CN] Standard Headhunting", "[CN] 일반 헤드헌팅"]],
+]);
+card.className = "basic";
+const chip = pair => { const c = el("span", pair); c.className = "chip"; return c; };
+const cells = card.querySelectorAll("dd");
+cells[3].append(chip(["Ranged", "원거리"]));
+cells[4].append(chip(["Support", "지원"]), chip(["Nuker", "누커"]));
+const stars = el("div", "★★★★★★");
+stars.className = "stars";
+stars.setAttribute("aria-label", "6 stars");
+panel(null, stars, el("h2", "Tocka (Тоска)"), card);
+
+const basic = facts([
+  [["Gender", "성별"], ["Male", "남성"]],
+  [["Combat Experience", "전투 경험"], ["None", "없음"]],
+  [["Place of Birth", "출신지"], ["Ursus", "우르수스"]],
+  [["Date of Birth", "생일"], ["December 27th", "12월 27일"]],
+  [["Race", "종족"], ["Ursus", "우르수스"]],
+  [["Height", "신장"], "189 cm"],
+]);
+basic.className = "basic";
+panel(["Basic Info", "기본 정보"], basic,
+  el("h3", ["Infection Status", "감염 상태"]),
+  el("p", ["Originium crystals distributed across skin surface, confirmed Infected by medical examination.", "체표면에 오리지늄 결정이 분포되어 있으며, 의학 검사 결과 감염자로 확인됨."]));
+
+const exam = facts([
+  [["Physical Strength", "물리적 강도"], ["Average", "보통"]],
+  [["Mobility", "전장 기동력"], ["Standard", "표준"]],
+  [["Endurance", "생리적 내성"], ["Standard", "표준"]],
+  [["Tactical Acumen", "전술 입안"], ["Standard", "표준"]],
+  [["Combat Skill", "전투 기술"], ["Standard", "표준"]],
+  [["Originium Arts Assimilation", "오리지늄 아츠 적응성"], ["Excellent", "우수"]],
+]);
+exam.className = "basic";
+panel(["Physical Exam", "신체검사"], exam);
+
+// ===== FULL OPERATOR DETAILS (long section under the picture) =====
+function add(...nodes) { $("opLong").append(...nodes); }
+function heading(pair) { add(el("h2", pair)); }
+function grid(rows) {
+  const box = el("div"), t = el("table");
+  box.className = "scroll";
+  rows.forEach((row, i) => {
+    const tr = el("tr");
+    tr.append(...row.map(c => el(i ? "td" : "th", c)));
+    t.append(tr);
+  });
+  box.append(t);
+  add(box);
+}
+function text(title, body) { if (title) add(el("h3", title)); add(el("p", body)); }
+
+heading(["Overview", "개요"]);
+grid([
+  [["Rarity", "희귀도"], ["Class", "클래스"], ["Archetype", "세부 직군"], ["Position", "배치 위치"], ["Tags", "태그"]],
+  ["6★", ["Supporter", "서포터"], ["Supportive Ranger", "지원 사수 (Supportive Ranger)"], ["Ranged", "원거리"], ["Support, Nuker", "지원, 누커"]],
+]);
+text(["Trait", "특성"], ["Can use Trigger effects to help in combat", "트리거 효과를 사용해 전투를 지원할 수 있음"]);
+
+heading(["Stats", "능력치"]);
+grid([
+  [["Stat", "능력치"], ["Base", "초기"], ["Elite 1", "1정예화"], ["Elite 2", "2정예화"]],
+  ["HP", "661–973", "973–1315", "1315–1687"],
+  [["ATK", "공격력"], "361–517", "517–664", "664–801"],
+  [["DEF", "방어력"], "104–150", "150–198", "198–225"],
+  [["RES", "마법 저항"], "10", "10", "10"],
+  [["DP cost", "배치 코스트"], "15", "15", "17"],
+]);
+grid([
+  [["Block", "저지 수"], ["Redeploy", "재배치 시간"], ["Attack interval", "공격 간격"], ["Trust bonus", "신뢰도 보너스"]],
+  ["1", ["70 s", "70초"], ["2.1 s", "2.1초"], ["HP +200, ATK +50", "HP +200, 공격력 +50"]],
+]);
+
+heading(["Talents", "재능"]);
+text(["Silence of the Night (Elite 1)", "Silence of the Night (1정예화)"], ["When Tocka's own Trigger effect activates, recovers 1 SP and heals one friendly operator in range for 40% of ATK (60% from Potential 3).", "토스카 자신의 트리거 효과가 발동하면 SP를 1 회복하고 범위 내 아군 1명을 공격력의 40%만큼 치료한다 (잠재능력 3부터 60%)."]);
+text(["Silence of the Night (Elite 2)", "Silence of the Night (2정예화)"], ["Same effect, with 2 SP and 80% of ATK (100% from Potential 3).", "같은 효과이며 SP 2, 공격력의 80% (잠재능력 3부터 100%)."]);
+text(["Imprints in the Snow (Elite 2)", "Imprints in the Snow (2정예화)"], ["The next basic attack after a Trigger effect deals splash damage and applies 20% Enfeeble for 6 s (8 s from Potential 5). The target takes 80% of ATK as Arts damage per second during it.", "트리거 효과 발동 후 다음 일반 공격이 범위 피해를 주고 6초간(잠재능력 5부터 8초) 20% 허약을 부여한다. 그동안 대상은 매초 공격력의 80%만큼 마법 피해를 받는다."]);
+
+heading(["Skills", "스킬"]);
+const RANK = ["Rank", "랭크"], SP0 = ["Initial SP", "초기 SP"], SP = ["SP cost", "필요 SP"];
+const ranks = rows => rows.map((r, i) => [String(i + 1), ...r.map(String)]);
+text("A Man With Nothing", ["Auto. Applies Trigger to 2 operators (3 from Rank 8). When attacked, the target gains a Barrier that decays over 10 s and stuns the attacker for 3 s.", "자동 발동. 오퍼레이터 2명에게 트리거를 부여한다(랭크 8부터 3명). 대상이 공격받으면 10초에 걸쳐 감소하는 보호막을 얻고 공격자를 3초간 기절시킨다."]);
+grid([[RANK, SP0, SP, ["Barrier (ATK)", "보호막 (공격력)"]], ...ranks([
+  [5,21,"120%"],[5,20,"130%"],[6,19,"140%"],[6,18,"160%"],[7,17,"170%"],[7,16,"180%"],[8,15,"190%"],[8,14,"210%"],[8,13,"230%"],[8,12,"250%"]])]);
+text("A Heart Longing to Howl", ["Auto, unlocked at Elite 1. Applies Trigger to 1 operator. When their skill is ready, they gain ASPD for 15 s and the skill auto-activates.", "자동 발동, 1정예화 해금. 오퍼레이터 1명에게 트리거를 부여한다. 대상의 스킬이 준비되면 15초간 공격 속도가 증가하고 스킬이 자동 발동한다."]);
+grid([[RANK, SP0, SP, ["ASPD", "공격 속도"]], ...ranks([
+  [0,10,"+20"],[0,9,"+20"],[0,9,"+25"],[0,8,"+25"],[0,8,"+30"],[0,7,"+30"],[0,6,"+35"],[0,6,"+40"],[0,6,"+45"],[0,5,"+50"]])]);
+text("A Spring Walked Alone", ["Manual, 20 s, unlocked at Elite 2. Gains ASPD and attacks 4 enemies with a stun. Applies a Trigger that grants Tocka and the target an ATK buff decaying over 15 s, then moves on.", "수동 발동, 20초, 2정예화 해금. 공격 속도가 증가하고 적 4명을 공격해 기절시킨다. 토스카와 대상에게 15초에 걸쳐 감소하는 공격력 증가를 주는 트리거를 부여하며, 이후 다른 대상으로 옮겨 간다."]);
+grid([[RANK, SP0, SP, ["ASPD", "공격 속도"], ["Damage", "피해"], ["ATK buff", "공격력 증가"]], ...ranks([
+  [10,30,"+50","160%","+50%"],[10,29,"+50","165%","+50%"],[10,28,"+50","170%","+60%"],[10,27,"+60","175%","+70%"],[10,26,"+60","180%","+70%"],
+  [10,26,"+60","185%","+80%"],[10,25,"+70","190%","+90%"],[11,23,"+70","200%","+100%"],[12,22,"+70","210%","+110%"],[13,20,"+80","220%","+120%"]])]);
+
+heading(["Promotion", "정예화"]);
+grid([
+  [["Promotion", "단계"], ["Level required", "필요 레벨"], "LMD", ["Materials", "재료"]],
+  [["Elite 1", "1정예화"], "50", "30,000", "Supporter Chip ×5, Polyketon ×7, Device ×3"],
+  [["Elite 2", "2정예화"], ["Elite 1, Lv. 80", "1정예화 Lv. 80"], "180,000", "Supporter Dualchip ×4, Nucleic Crystal Sinter ×4, Incandescent Alloy Block ×2"],
+]);
+
+heading(["Potentials", "잠재능력"]);
+grid([
+  [["Potential", "잠재능력"], ["Effect", "효과"]],
+  ["2", ["DP cost −1", "배치 코스트 −1"]],
+  ["3", ["Improves Silence of the Night", "Silence of the Night 강화"]],
+  ["4", ["ATK +40", "공격력 +40"]],
+  ["5", ["Improves Imprints in the Snow", "Imprints in the Snow 강화"]],
+  ["6", ["DP cost −1", "배치 코스트 −1"]],
+]);
+
+// Each skill is a row that opens when clicked.
+[...$("opLong").querySelectorAll("h3")]
+  .filter(h => h.nextElementSibling?.nextElementSibling?.className === "scroll")
+  .forEach(h => {
+  const d = el("details"), title = el("summary"), body = h.nextElementSibling, table = body.nextElementSibling;
+    h.before(d);
+    title.append(...h.childNodes);
+    d.append(title, body, table);
+    h.remove();
+  });
+
+KO["Introduction"] = "소개";
+KO["Lyrics"] = "가사";
+const lyricsNote = el("p", ["We don't own the rights to these lyrics, so they aren't copied here. You can read them on the Arknights Wiki.", "이 가사의 저작권은 저희에게 없어 여기에 옮기지 않았습니다. Arknights Wiki에서 확인하실 수 있습니다."]);
+const lyricsLink = el("a", ["Read the lyrics ↗", "가사 보러 가기 ↗"]);
+lyricsLink.className = "btn";
+lyricsLink.href = "https://arknights.wiki.gg/wiki/Tysyachu_Let_Spustya";
+lyricsLink.target = "_blank";
+lyricsLink.rel = "noopener";
+$("lyrics").append(lyricsNote, lyricsLink);
+
+// The video loads when the EP pop-up opens, and stops when it closes.
+KO["Video"] = "영상";
+KO["Watch on YouTube ↗"] = "YouTube에서 보기 ↗";
+// YouTube refuses to play inside a file opened from a computer (Error 153),
+// so show a clickable thumbnail there. The real player is used once the site is online.
+if (location.protocol === "file:") {
+  const thumb = el("a");
+  thumb.id = "ytThumb";
+  thumb.href = $("ytLink").href;
+  thumb.target = "_blank";
+  thumb.rel = "noopener";
+  thumb.setAttribute("aria-label", "Watch on YouTube");
+  const picture = el("img");
+  picture.src = "https://i.ytimg.com/vi/btd8iJhhtRc/hqdefault.jpg";
+  picture.alt = "";
+  thumb.append(picture, el("span", "▶"));
+  $("epVideo").replaceWith(thumb);
+}
+$("epLink").addEventListener("click", () => { if ($("epVideo")) $("epVideo").src = $("epVideo").dataset.src; });
+$("ep").addEventListener("close", () => $("epVideo")?.removeAttribute("src"));
+
+// ===== EP pop-up info =====
+const epRows = rows => { const d = facts(rows); d.className = "epFacts"; return d; };
+$("epInfo").append(
+  epRows([
+    [["Alternate titles", "다른 제목"], "Тысячу лет спустя"],
+    [["Release date", "발매일"], "2026/11/01"],
+    [["Associated chars.", "관련 캐릭터"], "Tocka"],
+  ]),
+  el("h3", ["General Information", "기본 정보"]),
+  epRows([
+    [["Length", "길이"], "4:16"],
+    [["Performer", "가창"], "Julia Avrutskaia"],
+    [["Composer", "작곡"], "Sterling Maffe"],
+    [["Arranger", "편곡"], "Sterling Maffe"],
+    [["Lyricist", "작사"], "Sterling Maffe"],
+    [["Producer", "프로듀서"], "Sterling Maffe"],
+  ]),
+);
+
+KO["Support Operator Tocka, using his skills to make ends meet."] = "자신의 기술로 생계를 이어 가는 서포터 오퍼레이터 토스카.";
+KO["From that moment on, he had both nothing and everything."] = "그 순간부터, 그는 아무것도 가지지 못했고 또한 모든 것을 가졌다.";
+
+// ===== FILE TABS =====
+KO["Profile"] = "객관적 이력";
+let showOriginal = false;
+const trust = n => [`Have at least ${n}% Trust with Tocka`, `토스카 신뢰도 ${n}% 이상`];
+const UNLOCK = {
+  "Clinical Analysis": trust(25),
+  "Archive File 1": trust(50),
+  "Archive File 2": trust(100),
+  "Archive File 3": trust(150),
+  "Archive File 4": ["Have 200% Trust with Tocka", "토스카 신뢰도 200%"],
+  "Promotion Record": ["Promote Tocka to Elite 2", "토스카 2정예화"],
+};
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const area = el("textarea");
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+}
+Object.assign(KO, VOICE_KO);
+const fileTabs = [...FILES.map(f => ["file", f]), ...VOICE.map(v => ["dialogue", v])].map(([box, file]) => {
+  const d = el("details"), title = el("summary"), name = el("span"), content = el("div"), button = el("button");
+  const head = el("span");
+  head.className = "head";
+  head.append(name);
+  title.append(head);
+  d.append(title);
+  if (UNLOCK[file.name]) {
+    const note = el("small", UNLOCK[file.name]);
+    note.className = "unlock";
+    head.append(note);
+  }
+  d.append(content, button);
+  $(box).append(d);
+  return { file, name, content, button };
+});
+function renderFiles() {
+  const ko = uiLang === "ko";
+  fileTabs.forEach(({ file, name, content, button }) => {
+    const body = (showOriginal ? file.cn : ko ? file.ko : file.en).trim();
+    name.textContent = showOriginal ? file.zh : ko ? KO[file.name] || file.name : file.name;
+    name.lang = showOriginal ? "zh" : uiLang;
+    content.textContent = body || (ko ? "여기에 텍스트를 붙여넣으세요" : "Paste text here");
+    content.className = body ? "text" : "text empty";
+    content.lang = name.lang;
+    button.textContent = ko ? "복사" : "Copy";
+    button.hidden = !body;
+    button.onclick = async () => {
+      const ok = await copyText(body);
+      button.textContent = ok ? (ko ? "복사됨 ✓" : "Copied ✓") : (ko ? "복사 실패" : "Copy failed");
+      setTimeout(() => { button.textContent = ko ? "복사" : "Copy"; }, 1500);
+    };
+  });
+  $("origBtn").setAttribute("aria-pressed", showOriginal);
+  $("origBtn").title = showOriginal ? (ko ? "번역 보기" : "Show translation") : (ko ? "중국어 원문 보기" : "Show original Chinese");
+  $("origBtn").setAttribute("aria-label", $("origBtn").title);
+}
+$("origBtn").onclick = () => { showOriginal = !showOriginal; renderFiles(); };
+renderFiles();
+
+KO["Merch"] = "굿즈";
+KO["Tocka merch"] = "토스카 굿즈";
+KO["See his merch on PopLoong Wiki, a fellow fan site."] = "다른 팬 사이트인 PopLoong Wiki에서 그의 굿즈를 확인해 보세요.";
+KO["Visit PopLoong Wiki ↗"] = "PopLoong Wiki 방문하기 ↗";
+
+KO["Chibi"] = "치비";
+KO["Tocka chibi"] = "토스카 치비";
+KO["His animated chibi can be viewed on PRTS, a Chinese Arknights wiki."] = "움직이는 치비는 중국어 명일방주 위키인 PRTS에서 볼 수 있습니다.";
+KO["Open chibi viewer ↗"] = "치비 뷰어 열기 ↗";
+KO["Open the page and scroll to 干员模型 (operator model)."] = "페이지를 열고 干员模型(오퍼레이터 모델) 항목으로 이동하세요.";
+KO["Pick an animation from the 动作 list on the right."] = "오른쪽 动作 목록에서 동작을 선택하세요.";
+KO["Drag to move, Ctrl + mouse wheel to zoom, double-click to reset."] = "드래그로 이동, Ctrl + 마우스 휠로 확대/축소, 더블클릭으로 초기화.";
+KO["Save it with the PNG, WebM or GIF buttons next to 导出 (export)."] = "导出(내보내기) 옆의 PNG, WebM, GIF 버튼으로 저장하세요.";
+
+// Pictures for the Elite 1 / Elite 2 switch. Change a path to use another file.
+const ELITE_ART = {
+  1: "sprites/avg_4244_tocka_1#1$2.png",   // default sprite, with weapon
+  2: "sprites/立绘_冻河_2.png",
+};
+KO["Elite 1"] = "1정예화";
+KO["Elite 2"] = "2정예화";
+function showElite(n) {
+  const path = ELITE_ART[n];
+  $("opMissing").hidden = true;
+  $("opImg").hidden = false;
+  $("opImg").dataset.path = path;
+  $("opImg").src = url(path);
+  document.querySelectorAll("[data-elite]").forEach(x => x.setAttribute("aria-pressed", x.dataset.elite == n));
+}
+$("opImg").onerror = () => {
+  $("opImg").hidden = true;
+  $("opMissing").hidden = false;
+  $("opMissing").textContent = "Add image at " + $("opImg").dataset.path;
+};
+document.querySelectorAll("[data-elite]").forEach(x => x.onclick = () => showElite(x.dataset.elite));
+showElite(1);
+
+// Clicking the picture opens the same pop-up as the sprites; its arrows switch between the two.
+KO["(Elite 1)"] = "(1정예화)";
+KO["(Elite 2)"] = "(2정예화)";
+let listBeforeElite;
+$("opImg").onclick = () => {
+  const items = [
+    { type: "sprite", name: "Tocka (Elite 1)", src: ELITE_ART[1], faces: ASSETS[0].faces },
+    { type: "sprite", name: "Tocka (Elite 2)", src: ELITE_ART[2] },
+  ];
+  listBeforeElite = list;
+  list = items;
+  const current = document.querySelector('[data-elite][aria-pressed="true"]').dataset.elite;
+  open(items[current - 1]);
+};
+$("viewer").addEventListener("close", () => {
+  if (listBeforeElite) list = listBeforeElite;
+  listBeforeElite = null;
+});
+
+let savedLang;
+try { savedLang = localStorage.getItem("lang"); } catch {}
+if (savedLang === "ko") setLanguage("ko");
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+</script>
+</body>
+</html>
