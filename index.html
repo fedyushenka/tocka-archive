@@ -398,6 +398,7 @@ aside h1{display:flex;align-items:center;gap:10px}
 #journey .text{line-height:1.95;font-size:.95rem}
 @media (max-width:700px){#journey article{padding:22px 20px}}
 :is(#file,#dialogue) details.closing summary::after{content:"+"}
+#about .box:focus{outline:none}
 </style>
 </head>
 <body data-view="assets">
@@ -490,7 +491,7 @@ aside h1{display:flex;align-items:center;gap:10px}
 </div>
 
 <dialog id="about" aria-label="About">
-  <div class="box">
+  <div class="box" tabindex="-1" autofocus>
     <p>Curated by @fedyushenka</p>
     <div class="about-note">Thank you for visiting! I originally built this archive for myself so I wouldn't have to dig through folders anymore, and decided to share it hoping fellow Tocka/Fyodor fans find it useful too. I try to update it whenever I can. <strong>This is a strictly non-profit fan site created solely to gather everything of him in one place.</strong></div>
     <a class="btn" href="https://x.com/fedyushenka" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 3h5l13 18h-5zM19 3h2L5 21H3z"/></svg>Twitter/X</a>
@@ -1958,6 +1959,8 @@ document.querySelectorAll("#file details, #dialogue details").forEach(d => {
 let savedLang;
 try { savedLang = localStorage.getItem("lang"); } catch {}
 if (savedLang === "ko") setLanguage("ko");
+// Greets every visitor with the info pop-up. Delete the next line to turn this off.
+$("infoBtn").click();
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
 </script>
 </body>
